@@ -1,0 +1,39 @@
+:root {
+  --plum: #5e5f76;
+}
+
+body, #root {
+  width: 100vw;
+  height: 100vh;
+  padding: 0;
+  margin: 0;
+  background-color: white;
+}
+
+body > div {
+  height: 100vh;
+}
+
+body > div > div {
+  height: 100vh;
+}
+
+h3 {
+  color: var(--plum);
+}
+
+h3.inverse {
+  color: white !important;
+}
+
+.plum-bg {
+  background-color: var(--plum) !important;
+}
+
+.white-bg {
+  background-color: white !important;
+}
+
+.plum-text {
+  color: var(--plum) !important;
+}
