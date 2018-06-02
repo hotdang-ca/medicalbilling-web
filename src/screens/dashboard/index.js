@@ -1,6 +1,9 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+
 import './styles.css';
 import { DateTime } from '../../components';
+
 
 class DashboardScreenComponent extends React.Component {
   constructor(props) {
@@ -8,15 +11,15 @@ class DashboardScreenComponent extends React.Component {
   }
 
   _renderDashboardTask = () => {
-    console.log(this.props.match);
-    const { match } = this.props;
+    console.log(this.props);
+    const { location } = this.props;
 
-    console.log('URL', match.pathname);
-    if (!match || !match.pathname) {
+    console.log('URL', location.pathname);
+    if (!location || !location.pathname) {
       return null;
     }
 
-    switch (match.pathname) {
+    switch (location.pathname) {
       case '/dashboard':
         return (
           <div>
@@ -69,17 +72,18 @@ class DashboardScreenComponent extends React.Component {
 
     return options.map((option, idx) => {
       return (
-        <div
-          className="dashboard-links"
+        <Link
           key={option.path}
-          role="button"
-          onClick={() => {
-            this.props.history.push(option.path);
-          }}
-          tabIndex={idx + 1}
+          to={option.path}
         >
-          { option.title }
-        </div>
+          <div
+            className="dashboard-links"
+            role="button"
+            tabIndex={idx + 1}
+          >
+            { option.title }
+          </div>
+        </Link>
       )
     });
   }

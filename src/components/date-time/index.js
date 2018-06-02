@@ -9,17 +9,20 @@ class DateTimeComponent extends React.Component {
     this.timer = null;
 
     this.state = {
-      currentTime: undefined,
+      currentTime: this._generateCurrentTimeJsx(),
     }
   }
 
-  componentWillMount() {
-    this.timer = setInterval(() => {
-      const dateString = moment().format('MMMM Do YYYY');
-      const timeString = moment().format('h:mm:ss a');
+  _generateCurrentTimeJsx = () => {
+    const dateString = moment().format('MMMM Do YYYY');
+    const timeString = moment().format('h:mm:ss a');
+    return <span>{dateString}<br/>{timeString}</span>;
 
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
       this.setState({
-        currentTime: <span>{dateString}<br/>{timeString}</span>
+        currentTime: this._generateCurrentTimeJsx(),
       });
     }, 1000);
   }

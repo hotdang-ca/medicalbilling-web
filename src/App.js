@@ -26,7 +26,9 @@ class App extends Component {
   }
 
   _renderDashboardRoute = (props) => {
-    if (!this.state.user) {
+    console.log('this.state.user', this.state.user);
+
+    if (!this.state.user || !Utils.restoreJwtToken() ) {
       return <Redirect to="/login" />
     }
 
@@ -58,9 +60,6 @@ class App extends Component {
     return <Redirect to="/" />
   }
 
-  componentWillMount() {
-  }
-
   render() {
     return (
       <div>
@@ -77,7 +76,6 @@ class App extends Component {
             />
 
             <Route
-              exact
               path="/dashboard"
               render={(props) => this._renderDashboardRoute(props)}
             />
