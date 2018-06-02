@@ -7,6 +7,46 @@ class DashboardScreenComponent extends React.Component {
     super(props)
   }
 
+  _renderDashboardTask = () => {
+    console.log(this.props.match);
+    const { match } = this.props;
+
+    console.log('URL', match.pathname);
+    if (!match || !match.pathname) {
+      return null;
+    }
+
+    switch (match.pathname) {
+      case '/dashboard':
+        return (
+          <div>
+            <DateTime />
+            <p className="dashboard-hint">Choose a task from the left</p>
+          </div>
+        );
+      case '/dashboard/admin/tasks':
+        return (
+          <div>
+            Admin Tasks
+          </div>
+        );
+
+      case '/dashboard/admin/reports':
+        return (
+          <div>
+            Admin Reports
+          </div>
+        );
+
+      default:
+        return (
+          <div>
+            What?!?
+          </div>
+        );
+    }
+  }
+
   _renderSidebarOptions = () => {
     const options = [
       {
@@ -48,12 +88,11 @@ class DashboardScreenComponent extends React.Component {
     return (
       <div className="dashboard-container">
         <div className="dashboard-sidebar">
-        { this._renderSidebarOptions() }
+          { this._renderSidebarOptions() }
         </div>
 
         <div className="dashboard-content">
-          <DateTime />
-          <p className="dashboard-hint">Choose a task from the left</p>
+          { this._renderDashboardTask() }
         </div>
       </div>
     );
