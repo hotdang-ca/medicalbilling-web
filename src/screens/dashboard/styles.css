@@ -12,6 +12,11 @@
   width: 100vw;
 }
 
+.dashboard-hint {
+  color: var(--plum);
+  font-size: 1.2rem;
+}
+
 .dashboard-links {
   padding: 32px 16px;
   width: 100%;

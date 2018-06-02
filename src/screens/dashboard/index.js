@@ -24,11 +24,13 @@ class DashboardScreenComponent extends React.Component {
       }
     ];
 
-    return options.map((option) => {
+    return options.map((option, idx) => {
       return (
         <div
           className="dashboard-links"
           key={option.path}
+          role="button"
+          tabIndex={idx + 1}
         >
           { option.title }
         </div>
@@ -45,7 +47,7 @@ class DashboardScreenComponent extends React.Component {
 
         <div className="dashboard-content">
           <DateTime />
-          <p>Choose a task from the left</p>
+          <p className="dashboard-hint">Choose a task from the left</p>
         </div>
       </div>
     );
