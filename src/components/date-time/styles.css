@@ -1,0 +1,12 @@
+.datetime-container {
+  width: 100%;
+  text-align: center;
+}
+
+.datetime {
+  font-size: 6rem;
+  color: var(--plum);
+  opacity: 0.3;
+  line-height: 7rem;
+  text-align: center;
+}
