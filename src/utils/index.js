@@ -10,4 +10,8 @@ module.exports = {
     const base64 = base64token.replace('-', '+').replace('_', '/');
     return JSON.parse(window.atob(base64));
   },
+  destroyJwtToken: () => {
+    localStorage.removeItem('token');
+    return;
+  }
 };
