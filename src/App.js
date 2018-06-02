@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import { Switch, BrowserRouter as Router, Route } from 'react-router-dom';
 
-import { LoginScreen } from './screens/login';
+import { LoginScreen, DashboardScreen } from './screens';
+
 import { TopRightBranding } from './components';
 
 // TODO: react router goes here
@@ -19,11 +20,12 @@ class App extends Component {
     if (!this.state.user) {
       props.history.push('/login');
     }
-
     const { user } = this.state;
 
     return (
-      <div>DASHBOARD { user && `for ${user.firstName}` }</div>
+      <DashboardScreen
+        {...props}
+      />
     );
   }
 
@@ -37,8 +39,6 @@ class App extends Component {
           }, () => {
             props.history.push('/dashboard');
           });
-          // save the token
-          // console.log('jwt token', token);
         }}
       />
     );
