@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Switch, BrowserRouter as Router, Route, withRouter } from 'react-router-dom';
+import { Switch, BrowserRouter as Router, Route } from 'react-router-dom';
 
 import { LoginScreen } from './screens/login';
 import { TopRightBranding } from './components';
@@ -16,7 +16,6 @@ class App extends Component {
   }
 
   _renderDashboardRoute = (props) => {
-    console.log('props, state', props, this.state);
     if (!this.state.user) {
       props.history.push('/login');
     }
@@ -43,6 +42,9 @@ class App extends Component {
         }}
       />
     );
+  }
+
+  componentWillMount() {
   }
 
   render() {

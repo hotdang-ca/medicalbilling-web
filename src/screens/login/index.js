@@ -1,7 +1,8 @@
 import React from 'react';
-import { Message, Loader, Input, Form, Button } from 'semantic-ui-react';
+import { Message, Input, Form, Button } from 'semantic-ui-react';
 
 import { ApiController } from '../../utils/api';
+import Utils from '../../utils';
 
 import './styles.css';
 
@@ -17,7 +18,20 @@ class LoginScreenComponent extends React.Component {
     }
   }
 
-  _handleLoginClicked = async () => {
+  async componentWillMount() {
+    const token = Utils.restoreJwtToken();
+    if (token) {
+      // change state
+      const { sub } = Utils.parseJwtToken(token);
+      const user = await ApiController.getUser(sub, token);
+      if (user) {
+        // as good as authenticated
+        this.props.handleLoggedIn(user, token);
+      }
+    }
+  }
+
+  _onLoginClicked = async () => {
     this.setState({
       isLoading: true,
       error: undefined,
@@ -30,6 +44,7 @@ class LoginScreenComponent extends React.Component {
 
     if (loginResult.success) {
       const { user, token } = loginResult;
+      Utils.storeJwtToken(token);
 
       this.setState({
         isLoading: false,
@@ -60,6 +75,7 @@ class LoginScreenComponent extends React.Component {
           <Input
             icon="user"
             placeholder="user name"
+            autoComplete="username"
             onChange={(e, v) => {
               this.setState({
                 username: v.value,
@@ -71,6 +87,7 @@ class LoginScreenComponent extends React.Component {
             icon="lock"
             placeholder="password"
             type="password"
+            autoComplete="current-password"
             onChange={(e, v) => {
               this.setState({
                 password: v.value,
@@ -80,13 +97,13 @@ class LoginScreenComponent extends React.Component {
 
           <div>
             <Button
-              onClick={this._handleLoginClicked}
+              onClick={this._onLoginClicked}
               primary
               fluid
               disabled={
                 !(username && password)
               }
-              loading={this.state.isLoading}
+              loading={isLoading}
               className="white-bg plum-text"
             >Sign In</Button>
           </div>

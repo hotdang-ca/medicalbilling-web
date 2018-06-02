@@ -1,6 +1,7 @@
 const BASE_URL = 'http://localhost:3000/api';
 
 const ENDPOINT_SIGN_IN = 'signin';
+const ENDPOINT_USERS = 'users';
 
 export const ApiController = {
   signIn: (username, password) => {
@@ -26,4 +27,21 @@ export const ApiController = {
       return undefined;
     });
   },
+  getUser: (user, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_USERS}/${user}`;
+    return fetch(URL, {
+      method: 'get',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'user-agent': 'medicalbilling-web',
+      },
+    }).then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log('api error', err);
+      return undefined;
+    });
+  }
 }
