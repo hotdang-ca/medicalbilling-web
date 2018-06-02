@@ -1,20 +1,173 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Form, Input, Dropdown, Button, Message } from 'semantic-ui-react';
 
 import './styles.css';
 import { DateTime } from '../../components';
 
+import Utils from '../../utils';
+import { ApiController } from '../../utils/api';
 
 class DashboardScreenComponent extends React.Component {
   constructor(props) {
     super(props)
+
+    this.state = {
+      currentAdminTask: undefined,
+      isLoading: false,
+
+      newUsername: undefined,
+      newUserPassword: undefined,
+      newUserFirstName: undefined,
+      newUserLastName: undefined,
+      newUserRole: undefined,
+    };
+
+  }
+
+  _onNewUserClicked = async () => {
+    const { newUsername, newUserPassword, newUserFirstName, newUserLastName, newUserRole } = this.state;
+
+    this.setState({
+      errorMessage: undefined,
+      isLoading: true,
+    });
+
+    const newUser = await ApiController.addUser(
+      newUsername,
+      newUserPassword,
+      newUserFirstName,
+      newUserLastName,
+      newUserRole,
+      Utils.restoreJwtToken(),
+    );
+
+
+    let errorMessage = undefined;
+    let successMessage = undefined;
+    if (newUser && newUser.success) {
+      successMessage = `Successfully created ${newUser.user.username}`;
+
+      this.newUsernameInput.inputRef.value = '';
+      this.newPasswordInput.inputRef.value = '';
+      this.newFirstnameInput.inputRef.value = '';
+      this.newLastnameInput.inputRef.value = '';
+    } else {
+      errorMessage = newUser && newUser.message || 'Something went wrong.';
+    }
+
+
+
+    this.setState({
+      errorMessage,
+      successMessage,
+      isLoading: false,
+
+      newUsername: successMessage ? undefined : newUsername,
+      newUserPassword: successMessage ? undefined : newUserPassword,
+      newUserFirstName: successMessage ? undefined : newUserFirstName,
+      newUserLastName: successMessage ? undefined : newUserLastName,
+      newUserRole: successMessage ? undefined : newUserRole,
+    });
+  }
+
+  _renderAddUserForm = () => {
+    return (
+      <div>
+        <h3>Add User</h3>
+        {
+          (this.state.errorMessage || this.state.successMessage) &&
+          <Message
+            negative={!!this.state.errorMessage}
+            positive={!!this.state.successMessage}
+            header='Add user'
+            content={this.state.errorMessage || this.state.successMessage}
+          />
+        }
+        <Form>
+          <Input
+            fluid
+            placeholder="Username"
+            ref={(elem) => this.newUsernameInput = elem }
+            onChange={(e, v) => this.setState({ newUsername: v.value })}
+            autoCorrect="new-username"
+          />
+          <Input
+            fluid
+            ref={(elem) => this.newPasswordInput = elem }
+            placeholder="Password"
+            type="password"
+            autoCorrect="new-password"
+            onChange={(e, v) => this.setState({ newUserPassword: v.value })}
+          />
+
+          <br />
+
+          <Input
+            fluid
+            ref={(elem) => this.newFirstnameInput = elem }
+            placeholder="First name"
+            onChange={(e, v) => this.setState({ newUserFirstName: v.value })}
+          />
+
+          <Input
+            fluid
+            ref={(elem) => this.newLastnameInput = elem }
+            onChange={(e, v) => this.setState({ newUserLastName: v.value })}
+            placeholder="Last name"
+          />
+
+          <br />
+
+          <Dropdown
+            value={this.state.newUserRole}
+            fluid
+            selection
+            placeholder="User Role"
+            onChange={(e, v) => this.setState({ newUserRole: v.value })}
+            options={[{ text: 'Administrator', value: 'admin' }, { text: 'Regular User', value: 'staff' }]}
+          />
+        </Form>
+        <br />
+        <Button
+          loading={this.state.isLoading}
+          primary
+          fluid
+          onClick={() => this._onNewUserClicked()}
+          disabled={!(
+            this.state.newUsername
+            && this.state.newUserPassword
+            && this.state.newUserFirstName
+            && this.state.newUserLastName
+            && this.state.newUserRole
+          )}
+        >
+          Add user {this.state.newUsername}
+        </Button>
+      </div>
+    )
+  }
+  _renderCurrentAdminTask = () => {
+    const { currentAdminTask } = this.state;
+
+    switch (currentAdminTask) {
+      case 'add-user':
+        return this._renderAddUserForm();
+      case 'remove-user':
+        return <div>Remove user</div>;
+      case 'add-doctor':
+        return <div>Add Physician</div>;
+      case 'remove-doctor':
+        return <div>Remove Physician</div>;
+      default:
+        return <div>Select a task above</div>;
+    }
   }
 
   _renderDashboardTask = () => {
-    console.log(this.props);
     const { location } = this.props;
+    const { currentAdminTask } = this.state;
 
-    console.log('URL', location.pathname);
     if (!location || !location.pathname) {
       return null;
     }
@@ -29,8 +182,38 @@ class DashboardScreenComponent extends React.Component {
         );
       case '/dashboard/admin/tasks':
         return (
-          <div>
-            Admin Tasks
+          <div className="dashboard-admin">
+            <div className="dashboard-sublinks">
+              <ul>
+                <li
+                  className={currentAdminTask === 'add-user' ? 'current-task' : null}
+                  onClick={() => this.setState({ currentAdminTask: 'add-user' })}
+                >
+                  Add User
+                </li>
+                <li
+                  className={currentAdminTask === 'remove-user' ? 'current-task' : null}
+                  onClick={() => this.setState({ currentAdminTask: 'remove-user' })}
+                >
+                  Remove User
+                </li>
+                <li
+                  className={currentAdminTask === 'add-doctor' ? 'current-task' : null}
+                  onClick={() => this.setState({ currentAdminTask: 'add-doctor' })}
+                >
+                  Add Physician
+                </li>
+                <li
+                  className={currentAdminTask === 'remove-doctor' ? 'current-task' : null}
+                  onClick={() => this.setState({ currentAdminTask: 'remove-doctor' })}
+                >
+                  Remove Physician
+                </li>
+              </ul>
+            </div>
+            {
+              this._renderCurrentAdminTask()
+            }
           </div>
         );
 
@@ -63,6 +246,10 @@ class DashboardScreenComponent extends React.Component {
       {
         title: 'View Administrative Reports',
         path: '/dashboard/admin/reports',
+      },
+      {
+        title: 'View Administrative Tasks',
+        path: '/dashboard/admin/tasks',
       },
       {
         title: 'Sign Out',

@@ -43,5 +43,38 @@ export const ApiController = {
       console.log('api error', err);
       return undefined;
     });
+  },
+  addUser: (username, password, firstName, lastName, role, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_USERS}/`;
+
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        username,
+        password,
+        firstName,
+        lastName,
+        role,
+      }),
+    };
+
+    // console.log('options', options);
+
+    return fetch(URL, options)
+    .then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log('api error', err);
+      return undefined;
+    });
+
   }
 }
