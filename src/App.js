@@ -1,9 +1,10 @@
 import React, { Component } from 'react';
-import { Switch, BrowserRouter as Router, Route } from 'react-router-dom';
+import { Redirect, Switch, BrowserRouter as Router, Route } from 'react-router-dom';
 
 import { LoginScreen, DashboardScreen } from './screens';
 
 import { TopRightBranding } from './components';
+import Utils from './utils';
 
 // TODO: react router goes here
 
@@ -44,6 +45,11 @@ class App extends Component {
     );
   }
 
+  _renderSignout = () => {
+    Utils.destroyJwtToken();
+    return <Redirect to="/" />
+  }
+
   componentWillMount() {
   }
 
@@ -58,13 +64,17 @@ class App extends Component {
           <Switch>
             <Route
               exact
-              path="/login"
+              path="/"
               render={(props) => this._renderLoginRoute(props)}
             />
             <Route
-              exact
               path="/dashboard"
               render={(props) => this._renderDashboardRoute(props)}
+            />
+            <Route
+              exact
+              path="/logout"
+              render={() => this._renderSignout() }
             />
           </Switch>
         </Router>

@@ -3,8 +3,11 @@ import './styles.css';
 import { DateTime } from '../../components';
 
 class DashboardScreenComponent extends React.Component {
-  _renderSidebarOptions = () => {
+  constructor(props) {
+    super(props)
+  }
 
+  _renderSidebarOptions = () => {
     const options = [
       {
         title: 'Generate New Clinic Report',
@@ -20,7 +23,7 @@ class DashboardScreenComponent extends React.Component {
       },
       {
         title: 'Sign Out',
-        path: '/signout',
+        path: '/logout',
       }
     ];
 
@@ -30,6 +33,9 @@ class DashboardScreenComponent extends React.Component {
           className="dashboard-links"
           key={option.path}
           role="button"
+          onClick={() => {
+            this.props.history.push(option.path);
+          }}
           tabIndex={idx + 1}
         >
           { option.title }
