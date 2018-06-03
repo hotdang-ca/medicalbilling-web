@@ -29,13 +29,16 @@ export const ApiController = {
   },
   getUser: (user, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_USERS}/${user}`;
-    return fetch(URL, {
+    const options = {
       method: 'get',
       headers: {
         'Authorization': `Bearer ${token}`,
         'user-agent': 'medicalbilling-web',
       },
-    }).then((res) => {
+    };
+
+    return fetch(URL, options)
+    .then((res) => {
       return res.json();
     }).then((parsedApiResult) => {
       return parsedApiResult;
@@ -76,5 +79,46 @@ export const ApiController = {
       return undefined;
     });
 
+  },
+  getAllUsers: (token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_USERS}/`;
+    const options = {
+      method: 'get',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return [];
+    });
+  },
+  deleteUser: (username, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_USERS}/${username}`;
+    const options = {
+      method: 'delete',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return undefined;
+    });
   }
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Form, Input, Dropdown, Button, Message } from 'semantic-ui-react';
+import { Form, Input, Image, Dropdown, Button, Message, List } from 'semantic-ui-react';
 
 import './styles.css';
 import { DateTime } from '../../components';
@@ -147,14 +147,78 @@ class DashboardScreenComponent extends React.Component {
       </div>
     )
   }
+
+  _renderEditUserForm = () => {
+    const { users } = this.state;
+    return (
+      <List
+        style={{ paddingLeft: 16, paddingRight: 16, border: '0px solid #000' }}
+      >
+        {
+          users && users.map((user) => (
+            <List.Item
+              style={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+              key={user.username}
+            >
+              <List.Content style={{ width: '100%' }}>
+                <List.Header>{ user.firstName } { user.lastName }</List.Header>
+                <span>
+                  <strong>Username:</strong> {user.username },&nbsp;
+                  <strong>Role:</strong> { user.role === 'admin' ? 'Administrator' : 'Staff' }
+                </span>
+              </List.Content>
+              <div style={{ width: '50%', textAlign: 'right' }}>
+                <Button
+                  color="olive"
+                  size="mini"
+                >
+                  Change<br/>Password
+                </Button>
+                <Button
+                  size="mini"
+                  negative
+                  onClick={async () => {
+                    this.setState({ isLoading: true });
+                    await ApiController.deleteUser(user.username, Utils.restoreJwtToken());
+                    this._fetchUsers();
+                  }}
+                >
+                  Delete
+                </Button>
+              </div>
+            </List.Item>
+          ))
+        }
+      </List>
+    );
+
+    return (<div>Users: { this.state.users && this.state.users.length}</div>);
+  }
+
+  _fetchUsers = async () => {
+    this.setState({
+      isLoading: true,
+    });
+
+    const userResponse = await ApiController.getAllUsers(Utils.restoreJwtToken());
+    this.setState({
+      isLoading: false,
+      users: userResponse.users,
+    }, () => {
+      console.log('Fetching users complete');
+    });
+
+    // const usersListJsx =
+    // )) || <div />;
+  }
   _renderCurrentAdminTask = () => {
     const { currentAdminTask } = this.state;
 
     switch (currentAdminTask) {
       case 'add-user':
         return this._renderAddUserForm();
-      case 'remove-user':
-        return <div>Remove user</div>;
+      case 'edit-user':
+        return this._renderEditUserForm();
       case 'add-doctor':
         return <div>Add Physician</div>;
       case 'remove-doctor':
@@ -192,10 +256,13 @@ class DashboardScreenComponent extends React.Component {
                   Add User
                 </li>
                 <li
-                  className={currentAdminTask === 'remove-user' ? 'current-task' : null}
-                  onClick={() => this.setState({ currentAdminTask: 'remove-user' })}
+                  className={currentAdminTask === 'edit-user' ? 'current-task' : null}
+                  onClick={async () => {
+                    this._fetchUsers();
+                    this.setState({ currentAdminTask: 'edit-user' })}
+                  }
                 >
-                  Remove User
+                  Manage Users
                 </li>
                 <li
                   className={currentAdminTask === 'add-doctor' ? 'current-task' : null}

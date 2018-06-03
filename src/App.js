@@ -26,8 +26,6 @@ class App extends Component {
   }
 
   _renderDashboardRoute = (props) => {
-    // console.log('this.state.user', this.state.user);
-
     if (!this.state.user || !Utils.restoreJwtToken() ) {
       return <Redirect to="/login" />
     }
