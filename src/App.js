@@ -33,6 +33,7 @@ class App extends Component {
     const { user } = this.state;
     return (
       <DashboardScreen
+        user={user}
         {...props}
       />
     );

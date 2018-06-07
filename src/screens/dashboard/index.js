@@ -607,7 +607,7 @@ class DashboardScreenComponent extends React.Component {
   }
 
   _renderSidebarOptions = () => {
-    const options = [
+    let options = [
       {
         title: 'Generate New Clinic Report',
         path: '/dashboard/new-report',
@@ -617,18 +617,28 @@ class DashboardScreenComponent extends React.Component {
         path: '/dashboard/reports',
       },
       {
-        title: 'View Administrative Reports',
-        path: '/dashboard/admin/reports',
-      },
-      {
-        title: 'View Administrative Tasks',
-        path: '/dashboard/admin/tasks',
-      },
-      {
         title: 'Sign Out',
         path: '/logout',
       }
     ];
+
+    if (this.props.user && this.props.user.role === 'admin') {
+      // replace with these options.
+      options = [ // TODO: consider maybe appending the options?!
+        {
+          title: 'View Administrative Reports',
+          path: '/dashboard/admin/reports',
+        },
+        {
+          title: 'View Administrative Tasks',
+          path: '/dashboard/admin/tasks',
+        },
+        {
+          title: 'Sign Out',
+          path: '/logout',
+        }
+      ];
+    }
 
     return options.map((option, idx) => {
       return (
