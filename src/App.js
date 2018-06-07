@@ -17,14 +17,23 @@ class App extends Component {
     }
   }
 
-  _renderDashboardRoute = (props) => {
-    if (!this.state.user) {
-      props.history.push('/login');
+  _renderNoMatch = (props) => {
+    if (this.state.user) {
+      return <Redirect {...props} to="/dashboard" />
     }
-    const { user } = this.state;
 
+    return <Redirect {...props} to="/login" />
+  }
+
+  _renderDashboardRoute = (props) => {
+    if (!this.state.user || !Utils.restoreJwtToken() ) {
+      return <Redirect to="/login" />
+    }
+
+    const { user } = this.state;
     return (
       <DashboardScreen
+        user={user}
         {...props}
       />
     );
@@ -50,9 +59,6 @@ class App extends Component {
     return <Redirect to="/" />
   }
 
-  componentWillMount() {
-  }
-
   render() {
     return (
       <div>
@@ -64,17 +70,23 @@ class App extends Component {
           <Switch>
             <Route
               exact
-              path="/"
+              path="/login"
               render={(props) => this._renderLoginRoute(props)}
             />
+
             <Route
               path="/dashboard"
               render={(props) => this._renderDashboardRoute(props)}
             />
+
             <Route
               exact
               path="/logout"
               render={() => this._renderSignout() }
+            />
+
+            <Route
+              render={() => this._renderNoMatch() }
             />
           </Switch>
         </Router>

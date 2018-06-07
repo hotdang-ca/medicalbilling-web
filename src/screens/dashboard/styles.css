@@ -12,6 +12,39 @@
   width: 100vw;
 }
 
+.dashboard-admin {
+  /* border: 1px solid #c0c0c0; */
+}
+
+.dashboard-sublinks {
+
+}
+
+.dashboard-sublinks > ul {
+  list-style: none;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between
+}
+
+.dashboard-sublinks > ul > li {
+  display: block;
+  text-decoration: underline;
+  color: var(--plum);
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.dashboard-sublinks > ul > li:hover {
+  color: white;
+  background-color: var(--plum);
+}
+
+.dashboard-sublinks > ul > li.current-task {
+  font-weight: bold;
+}
+
 .dashboard-hint {
   color: var(--plum);
   font-size: 1.2rem;
