@@ -343,10 +343,8 @@ class DashboardScreenComponent extends React.Component {
                 <span>
                   <strong>Location: </strong>
                   {
-                    this.state.locations && this.state.locations.map((location) => {
-                      console.log('locatoin:', location);
-                      return location.id === doctor.location;
-                    })[0].name || ''
+                    doctor.location
+                    // todo: replace with location name, when our data model changes.
                   }
                 </span>
               </List.Content>
@@ -414,7 +412,39 @@ class DashboardScreenComponent extends React.Component {
   }
 
   _renderEditLocationForm = () => {
+    const { locations } = this.state;
+    return (
+      <List
+        style={{ paddingLeft: 16, paddingRight: 16, border: '0px solid #000', maxHeight: '70vh', overflowY: 'scroll', }}
+      >
+      {
+        locations && locations.map((location) => (
+          <List.Item
+            style={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+            key={location.id}
+          >
+            <List.Content style={{ width: '100%' }}>
+              <List.Header>{ location.name }</List.Header>
+            </List.Content>
+            <div style={{ width: '50%', textAlign: 'right' }}>
 
+              <Button
+                size="mini"
+                negative
+                onClick={async () => {
+                  this.setState({ isLoading: true });
+                  await ApiController.deleteLocation(location, Utils.restoreJwtToken());
+                  this._fetchLocations();
+                }}
+              >
+                Delete
+              </Button>
+            </div>
+          </List.Item>
+        ))
+      }
+      </List>
+    );
   }
 
   _fetchLocations = async () => {
@@ -469,7 +499,7 @@ class DashboardScreenComponent extends React.Component {
       case 'add-location':
         return this._renderAddLocationForm();
       case 'edit-location':
-        return <div>Manage Locations</div>
+        return this._renderEditLocationForm();
 
       default:
         return <div>Select a task above</div>;

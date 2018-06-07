@@ -170,6 +170,25 @@ export const ApiController = {
       return undefined;
     });
   },
+  deleteLocation: (location, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/${location.id}`;
+    const options = {
+      method: 'delete',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return undefined;
+    });
+  },
 
   listDoctors: (token) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/`;
@@ -218,5 +237,8 @@ export const ApiController = {
       console.log('api error', err);
       return undefined;
     });
-  }
+  },
+  deleteDoctor: (id, token) => {
+
+  },
 }
