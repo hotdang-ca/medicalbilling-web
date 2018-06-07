@@ -15,6 +15,7 @@ class DashboardScreenComponent extends React.Component {
     this.state = {
       currentAdminTask: undefined,
       isLoading: false,
+      locations: [],
 
       newUsername: undefined,
       newUserPassword: undefined,
@@ -191,8 +192,241 @@ class DashboardScreenComponent extends React.Component {
         }
       </List>
     );
+  }
 
-    return (<div>Users: { this.state.users && this.state.users.length}</div>);
+  _onNewLocationClicked = async () => {
+    const { newClinicName } = this.state;
+
+    this.setState({
+      errorMessage: undefined,
+      isLoading: true,
+    });
+
+    const newClinic = await ApiController.addLocation(
+      newClinicName,
+      Utils.restoreJwtToken(),
+    );
+
+    let errorMessage = undefined;
+    let successMessage = undefined;
+    if (newClinic && newClinic.success) {
+      successMessage = `Successfully created ${newClinic.clinic.name}`;
+      this.newClinicNameInput.inputRef.value = '';
+    } else {
+      errorMessage = newClinic && newClinic.message || 'Something went wrong.';
+    }
+
+    this.setState({
+      errorMessage,
+      successMessage,
+      isLoading: false,
+
+      newClinicName: successMessage ? undefined : newClinicName,
+    });
+  }
+
+  _onNewPhysicianClicked = async () => {
+    const { newPhysicianFirstName, newPhysicianLastName, newPhysicianLocation } = this.state;
+
+    this.setState({
+      errorMessage: undefined,
+      isLoading: true,
+    });
+
+    const newPhysician = await ApiController.addDoctor(
+      newPhysicianFirstName,
+      newPhysicianLastName,
+      newPhysicianLocation,
+      Utils.restoreJwtToken(),
+    );
+
+    let errorMessage = undefined;
+    let successMessage = undefined;
+    if (newPhysician && newPhysician.success) {
+      successMessage = `Successfully created Dr. ${newPhysician.doctor.firstName} ${newPhysician.doctor.lastName}`;
+
+      this.newDoctorFirstnameInput.inputRef.value = '';
+      this.newDoctorLastnameInput.inputRef.value = '';
+
+    } else {
+      errorMessage = newPhysician && newPhysician.message || 'Something went wrong.';
+    }
+
+    this.setState({
+      errorMessage,
+      successMessage,
+      isLoading: false,
+
+      newPhysicianFirstName: successMessage ? undefined : newPhysicianFirstName,
+      newPhysicianLastName: successMessage ? undefined : newPhysicianLastName,
+      newPhysicianLocation: successMessage ? undefined : newPhysicianLocation,
+    });
+  }
+
+  _renderAddPhysicianForm = () => {
+    return (
+      <div>
+        <h3>Add Physician</h3>
+        {
+          (this.state.errorMessage || this.state.successMessage) &&
+          <Message
+            negative={!!this.state.errorMessage}
+            positive={!!this.state.successMessage}
+            header='Add Physician'
+            content={this.state.errorMessage || this.state.successMessage}
+          />
+        }
+        <Form>
+          <Input
+            fluid
+            ref={(elem) => this.newDoctorFirstnameInput = elem }
+            placeholder="First name"
+            onChange={(e, v) => this.setState({ newPhysicianFirstName: v.value })}
+          />
+
+          <Input
+            fluid
+            ref={(elem) => this.newDoctorLastnameInput = elem }
+            onChange={(e, v) => this.setState({ newPhysicianLastName: v.value })}
+            placeholder="Last name"
+          />
+
+          <br />
+
+          <Dropdown
+            value={this.state.newPhysicianLocation}
+            fluid
+            selection
+            placeholder="Location"
+            onChange={(e, v) => this.setState({ newPhysicianLocation: v.value })}
+            options={this.state.locations && this.state.locations.map((location) => {
+                return ({
+                  value: location.id,
+                  text: location.name,
+                });
+              })
+            }
+          />
+        </Form>
+        <br />
+        <Button
+          loading={this.state.isLoading}
+          primary
+          fluid
+          onClick={() => this._onNewPhysicianClicked()}
+          disabled={!(
+            this.state.newPhysicianFirstName
+            && this.state.newPhysicianLastName
+            && this.state.newPhysicianLocation
+          )}
+        >
+          Add Physician Dr. {this.state.newPhysicianFirstName}&nbsp;{this.state.newPhysicianLastName}
+        </Button>
+      </div>
+    )
+  }
+
+  _renderEditPhysicianForm = () => {
+    const { doctors } = this.state;
+    return (
+      <List
+        style={{ paddingLeft: 16, paddingRight: 16, border: '0px solid #000', maxHeight: '70vh', overflowY: 'scroll', }}
+      >
+        {
+          doctors && doctors.map((doctor) => (
+            <List.Item
+              style={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+              key={doctor.username}
+            >
+              <List.Content style={{ width: '100%' }}>
+                <List.Header>{ doctor.firstName } { doctor.lastName }</List.Header>
+                <span>
+                  <strong>Location: </strong>
+                  {
+                    this.state.locations && this.state.locations.map((location) => {
+                      console.log('locatoin:', location);
+                      return location.id === doctor.location;
+                    })[0].name || ''
+                  }
+                </span>
+              </List.Content>
+              <div style={{ width: '50%', textAlign: 'right' }}>
+                <Button
+                  color="olive"
+                  size="mini"
+                >
+                  Manage<br/>Locations
+                </Button>
+                <Button
+                  size="mini"
+                  negative
+                  onClick={async () => {
+                    this.setState({ isLoading: true });
+                    await ApiController.deleteDoctor(doctor.id, Utils.restoreJwtToken());
+                    this._fetchPhysicians();
+                  }}
+                >
+                  Delete
+                </Button>
+              </div>
+            </List.Item>
+          ))
+        }
+      </List>
+    );
+  }
+
+  _renderAddLocationForm = () => {
+    return (
+      <div>
+        <h3>Add Clinic</h3>
+        {
+          (this.state.errorMessage || this.state.successMessage) &&
+          <Message
+            negative={!!this.state.errorMessage}
+            positive={!!this.state.successMessage}
+            header='Add Clinic'
+            content={this.state.errorMessage || this.state.successMessage}
+          />
+        }
+        <Form>
+          <Input
+            fluid
+            ref={(elem) => this.newClinicNameInput = elem }
+            placeholder="Clinic Name"
+            onChange={(e, v) => this.setState({ newClinicName: v.value })}
+          />
+        </Form>
+        <br />
+        <Button
+          loading={this.state.isLoading}
+          primary
+          fluid
+          onClick={() => this._onNewLocationClicked()}
+          disabled={!(
+            this.state.newClinicName
+          )}
+        >
+          Add Clinc {this.state.newClinicName}
+        </Button>
+      </div>
+    )
+  }
+
+  _renderEditLocationForm = () => {
+
+  }
+
+  _fetchLocations = async () => {
+    this.setState({
+      isLoading: true,
+    });
+
+    const locationResponse = await ApiController.listLocations(Utils.restoreJwtToken());
+    this.setState({
+      isLoading: false,
+      locations: locationResponse.clinics,
+    });
   }
 
   _fetchUsers = async () => {
@@ -200,17 +434,26 @@ class DashboardScreenComponent extends React.Component {
       isLoading: true,
     });
 
-    const userResponse = await ApiController.getAllUsers(Utils.restoreJwtToken());
+    const userResponse = await ApiController.listUsers(Utils.restoreJwtToken());
     this.setState({
       isLoading: false,
       users: userResponse.users,
-    }, () => {
-      console.log('Fetching users complete');
+    });
+  }
+
+  _fetchPhysicians = async () => {
+    this.setState({
+      isLoading: true,
     });
 
-    // const usersListJsx =
-    // )) || <div />;
+    const doctorResponse = await ApiController.listDoctors(Utils.restoreJwtToken());
+
+    this.setState({
+      isLoading: false,
+      doctors: doctorResponse.doctors,
+    });
   }
+
   _renderCurrentAdminTask = () => {
     const { currentAdminTask } = this.state;
 
@@ -220,9 +463,14 @@ class DashboardScreenComponent extends React.Component {
       case 'edit-user':
         return this._renderEditUserForm();
       case 'add-doctor':
-        return <div>Add Physician</div>;
-      case 'remove-doctor':
-        return <div>Remove Physician</div>;
+        return this._renderAddPhysicianForm();
+      case 'edit-doctor':
+        return this._renderEditPhysicianForm();
+      case 'add-location':
+        return this._renderAddLocationForm();
+      case 'edit-location':
+        return <div>Manage Locations</div>
+
       default:
         return <div>Select a task above</div>;
     }
@@ -266,15 +514,43 @@ class DashboardScreenComponent extends React.Component {
                 </li>
                 <li
                   className={currentAdminTask === 'add-doctor' ? 'current-task' : null}
-                  onClick={() => this.setState({ currentAdminTask: 'add-doctor' })}
+                  onClick={() => {
+                    this._fetchPhysicians();
+                    this._fetchLocations();
+                    this.setState({ currentAdminTask: 'add-doctor' })
+                  }}
                 >
                   Add Physician
                 </li>
+
                 <li
-                  className={currentAdminTask === 'remove-doctor' ? 'current-task' : null}
-                  onClick={() => this.setState({ currentAdminTask: 'remove-doctor' })}
+                  className={currentAdminTask === 'edit-doctor' ? 'current-task' : null}
+                  onClick={() => {
+                    this._fetchPhysicians();
+                    this._fetchLocations();
+                    this.setState({ currentAdminTask: 'edit-doctor' })}
+                  }
                 >
-                  Remove Physician
+                  Manage Physician
+                </li>
+
+                <li
+                  className={currentAdminTask === 'add-location' ? 'current-task' : null}
+                  onClick={() => {
+                    this.setState({ currentAdminTask: 'add-location' })
+                  }}
+                >
+                  Add Location
+                </li>
+
+                <li
+                  className={currentAdminTask === 'edit-location' ? 'current-task' : null}
+                  onClick={() => {
+                    this._fetchLocations();
+                    this.setState({ currentAdminTask: 'edit-location' })}
+                  }
+                >
+                  Manage Locations
                 </li>
               </ul>
             </div>
