@@ -151,28 +151,6 @@ export class ReportGenerator extends React.Component {
     return doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
-  _renderAllTotals = () => {
-    const { values } = this.state;
-    let grandTotal = 0;
-
-    Object.keys(values).forEach((doctorKey) => {
-      const doctorTotals = values[doctorKey];
-      let doctorTotal = 0;
-      doctorTotal += doctorTotals.wcbCheque ? parseFloat(doctorTotals.wcbCheque) : 0;
-      doctorTotal += doctorTotals.wcbDirect ? parseFloat(doctorTotals.wcbDirect) : 0;
-      doctorTotal += doctorTotals.mhscDirect ? parseFloat(doctorTotals.mhscDirect) : 0;
-      doctorTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
-      doctorTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
-      doctorTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
-      doctorTotal += doctorTotals.other ? parseFloat(doctorTotals.other) : 0;
-      doctorTotal += doctorTotals.misc ? parseFloat(doctorTotals.misc) : 0;
-
-      grandTotal += doctorTotal;
-    });
-
-    return grandTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-  }
-
   _filterForValidEntries = (e) => {
     if (!VALID_INPUT_KEY_CODES.includes(e.key)) {
       e.preventDefault();
@@ -200,7 +178,7 @@ export class ReportGenerator extends React.Component {
       const key = `${doctor.firstName}_${doctor.lastName}`;
 
       return (
-        <div key={key} style={{ border: '1px solid var(--plum)', padding: 8, margin: '0 8px' }}>
+        <div key={key} className="doctor-card">
           <div><h4>Dr. { doctor.firstName } { doctor.lastName }</h4></div>
           <div />
           <div>
@@ -258,7 +236,7 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
-          <div>
+          <div className="total-row">
             <span>WCB Total:&nbsp;
             { this._calculatedWCBValues(key) }</span>
           </div>
@@ -290,7 +268,7 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
-          <div>
+          <div className="total-row">
             <span>MHSC Total:&nbsp;
             { this._calculatedMHSCValues(key) }</span>
           </div>
@@ -349,7 +327,7 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
-          <div>
+          <div className="total-row">
             <span>Cash &amp; Card Total:&nbsp;
             { this._calculatedCashCardValues(key) }</span>
           </div>
@@ -435,12 +413,12 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
-          <div>
+          <div className="total-row">
             <span>Other Total:&nbsp;
             { this._calculatedOtherValues(key) }</span>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 44, color: '#fff', backgroundColor: '#000' }}>
+          <div className="doctor-total">
             Total: <strong>{ this._renderDoctorTotals(key) }</strong>
           </div>
         </div>
@@ -455,16 +433,13 @@ export class ReportGenerator extends React.Component {
       <div
         className="report-generator"
       >
-        <div>
-          <DoctorSearch
-            onSearchChange={this._onDoctorSearchChanged}
-          />
-        </div>
-
-        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'row', width: '100%', overflowX: 'scroll' }}>
+        <DoctorSearch
+          onSearchChange={this._onDoctorSearchChanged}
+        />
+        <div className="doctor-card-wrapper">
           { this._renderDoctorInputFields() }
         </div>
-        <div><h3>Total: <strong>{this._renderAllTotals()}</strong></h3></div>
+
       </div>
     )
   }

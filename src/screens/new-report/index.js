@@ -6,7 +6,6 @@ import moment from 'moment';
 import { formatDate, parseDate } from 'react-day-picker/moment';
 
 import { ReportGenerator } from '../../components';
-
 import './styles.css';
 
 export class NewReportScreen extends React.Component {
@@ -47,6 +46,27 @@ export class NewReportScreen extends React.Component {
     this.setState({ to }, this.showFromMonth);
   }
 
+  _renderAllTotals = (report) => {
+    let grandTotal = 0;
+
+    Object.keys(report).forEach((doctorKey) => {
+      const doctorTotals = report[doctorKey];
+      let doctorTotal = 0;
+      doctorTotal += doctorTotals.wcbCheque ? parseFloat(doctorTotals.wcbCheque) : 0;
+      doctorTotal += doctorTotals.wcbDirect ? parseFloat(doctorTotals.wcbDirect) : 0;
+      doctorTotal += doctorTotals.mhscDirect ? parseFloat(doctorTotals.mhscDirect) : 0;
+      doctorTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
+      doctorTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
+      doctorTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
+      doctorTotal += doctorTotals.other ? parseFloat(doctorTotals.other) : 0;
+      doctorTotal += doctorTotals.misc ? parseFloat(doctorTotals.misc) : 0;
+
+      grandTotal += doctorTotal;
+    });
+
+    return grandTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  }
+
   render() {
     const { to, from } = this.state;
     const modifiers = { start: from, end: to };
@@ -56,9 +76,8 @@ export class NewReportScreen extends React.Component {
         className="content-wrapper"
       >
         <div className="content-header">
-          <h3>New report</h3>
           <div>
-            <h4>{this.props.user.location}</h4>
+            <h3>New report</h3>
             <div>
               <DayPickerInput
                 value={from}
@@ -97,6 +116,10 @@ export class NewReportScreen extends React.Component {
                 />
               </span>
             </div>
+          </div>
+
+          <div>
+            <h4>{this.props.user.location}</h4>
             <Button
               primary
               disabled={
@@ -123,15 +146,18 @@ export class NewReportScreen extends React.Component {
             </Button>
           </div>
         </div>
-
-        <ReportGenerator
-          location={this.props.user.location}
-          onChange={(report) => {
-            this.setState({
-              report,
-            });
-          }}
-        />
+        <div style={{ height: '100%', width: '100%', border: '0px solid #f00' }}>
+          <ReportGenerator
+            location={this.props.user.location}
+            onChange={(report) => {
+              this.setState({
+                report,
+                totalString: this._renderAllTotals(report),
+              });
+            }}
+          />
+        </div>
+        <h3>Total: <strong>{this.state.totalString}</strong></h3>
       </div>
     );
   }
