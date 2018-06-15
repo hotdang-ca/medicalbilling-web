@@ -1,0 +1,14 @@
+.report-generator {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--plum);
+  margin: 32px 0;
+  margin-left: 32px;
+  padding: 32px;
+}
+
+.input-doctor-search {
+  padding: 16px;
+  height: 44px;
+  width: 100%;
+}

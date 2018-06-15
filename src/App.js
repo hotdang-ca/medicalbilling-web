@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import { Redirect, Switch, BrowserRouter as Router, Route } from 'react-router-dom';
 
-import { LoginScreen, DashboardScreen } from './screens';
+import { LoginScreen, DashboardScreen, NewReportScreen } from './screens';
 
 import { TopRightBranding } from './components';
 import Utils from './utils';

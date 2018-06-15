@@ -7,6 +7,7 @@ import { DateTime } from '../../components';
 
 import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
+import { NewReportScreen } from '../new-report';
 
 class DashboardScreenComponent extends React.Component {
   constructor(props) {
@@ -595,6 +596,13 @@ class DashboardScreenComponent extends React.Component {
           <div>
             Admin Reports
           </div>
+        );
+
+      case '/dashboard/new-report':
+        return (
+          <NewReportScreen
+            user={this.props.user}
+          />
         );
 
       default:
