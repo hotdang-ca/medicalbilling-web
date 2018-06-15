@@ -31,8 +31,13 @@ export class ReportGenerator extends React.Component {
 
     const doctorResult = await ApiController.listDoctors(token);
 
+    console.log(doctorResult);
+    const filteredDoctors = doctorResult.doctors.filter((doctor) => {
+      return doctor.location === this.props.location;
+    });
+
     this.setState({
-      doctors: doctorResult.doctors,
+      doctors: filteredDoctors,
     });
   }
 
