@@ -12,9 +12,7 @@ export class ReportGenerator extends React.Component {
     this.state = {
       doctorSearch: undefined,
       doctors: [],
-      agencyTotal: 0,
-      cashCardTotal: 0,
-      otherTotal: 0,
+      values: {},
     }
   }
 
@@ -44,6 +42,58 @@ export class ReportGenerator extends React.Component {
     });
   }
 
+  _calculatedWCBValues = (key) => {
+    const { values } = this.state;
+    const doctorTotals = values[key];
+    if (!doctorTotals) {
+      return 0;
+    }
+
+    let wcbTotal = 0;
+    wcbTotal += doctorTotals.wcbCheque ? parseFloat(doctorTotals.wcbCheque) : 0;
+    wcbTotal += doctorTotals.wcbDirect ? parseFloat(doctorTotals.wcbDirect) : 0;
+    return wcbTotal;
+  }
+
+  _calculatedMHSCValues = (key) => {
+    const { values } = this.state;
+    const doctorTotals = values[key];
+    if (!doctorTotals) {
+      return 0;
+    }
+
+    let mhscTotal = 0;
+    mhscTotal += doctorTotals.mhscDirect ? parseFloat(doctorTotals.mhscDirect) : 0;
+    return mhscTotal;
+  }
+
+  _calculatedCashCardValues = (key) => {
+    const { values } = this.state;
+    const doctorTotals = values[key];
+    if (!doctorTotals) {
+      return 0;
+    }
+
+    let cashCardTotal = 0;
+    cashCardTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
+    cashCardTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
+    return cashCardTotal;
+  }
+
+  _calculatedOtherValues = (key) => {
+    const { values } = this.state;
+    const doctorTotals = values[key];
+    if (!doctorTotals) {
+      return 0;
+    }
+
+    let otherTotal = 0;
+    otherTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
+    otherTotal += doctorTotals.other ? parseFloat(doctorTotals.other) : 0;
+    otherTotal += doctorTotals.misc ? parseFloat(doctorTotals.misc) : 0;
+    return otherTotal;
+  }
+
   render() {
     const { doctors } = this.state;
 
@@ -70,44 +120,225 @@ export class ReportGenerator extends React.Component {
                   return null;
                 }
               }
+
+              const key = `${doctor.firstName}_${doctor.lastName}`;
+
               return (
-                <div style={{ border: '1px solid var(--plum)', padding: 8, margin: '0 8px' }}>
+                <div key={key} style={{ border: '1px solid var(--plum)', padding: 8, margin: '0 8px' }}>
                   <div><h4>Dr. { doctor.firstName } { doctor.lastName }</h4></div>
                   <div />
                   <div>
-                    $ <input placeholder="WCB Cheque" />
+                    $ <input
+                        placeholder="WCB Cheque"
+                        value={this.state.values[key] && this.state.values[key].wcbCheque}
+                        ref={(elem) => this.wcbChequeInput = elem}
+                        onChange={(e) => {
+                          const { values } = this.state;
+                          console.log('e', e.target.value);
+                          if (values[key]) {
+                            values[key] = {
+                              ...values[key],
+                              wcbCheque: e.target.value,
+                            };
+                          } else {
+                            values[key] = {
+                              wcbCheque: e.target.value,
+                            }
+                          }
+
+                          this.setState({
+                            values,
+                          });
+                        }}
+                      />
                   </div>
                   <div>
-                    $ <input placeholder="WCB Direct Deposit" />
+                    $ <input
+                        placeholder="WCB Direct Deposit"
+                        value={this.state.values[key] && this.state.values[key].wcbDirect}
+                        ref={(elem) => this.wcbDirectInput = elem}
+                        onChange={(e) => {
+                          const { values } = this.state;
+
+                          if (values[key]) {
+                            values[key] = {
+                              ...values[key],
+                              wcbDirect: e.target.value,
+                            };
+                          } else {
+                            values[key] = {
+                              wcbDirect: e.target.value,
+                            }
+                          }
+
+                          this.setState({
+                            values,
+                          });
+                        }}
+                      />
                   </div>
                   <div>
-                    $ <input placeholder="MHSC" />
-                  </div>
-                  <div>
-                    <span>WCB &amp; MHSC Total: $ { this.state.agencyTotal }</span>
+                    <span>WCB Total: $&nbsp;
+                    { this._calculatedWCBValues(key) }</span>
                   </div>
 
                   <div>
-                    $ <input placeholder="Cash" />
+                    $ <input
+                        placeholder="MHSC"
+                        value={this.state.values[key] && this.state.values[key].mhscDirect}
+                        onChange={(e) => {
+                          const { values } = this.state;
+
+                          if (values[key]) {
+                            values[key] = {
+                              ...values[key],
+                              mhscDirect: e.target.value,
+                            };
+                          } else {
+                            values[key] = {
+                              mhscDirect: e.target.value,
+                            }
+                          }
+
+                          this.setState({
+                            values,
+                          });
+                        }}
+                      />
                   </div>
                   <div>
-                    $ <input placeholder="Card" />
-                  </div>
-                  <div>
-                    <span>Cash &amp; Card Total: $ {this.state.cashCardTotal}</span>
+                    <span>MHSC Total: $&nbsp;
+                    { this._calculatedMHSCValues(key) }</span>
                   </div>
 
                   <div>
-                    $ <input placeholder="Cheque" />
+                    $ <input
+                        placeholder="Cash"
+                        value={this.state.values[key] && this.state.values[key].cash}
+                        onChange={(e) => {
+                          const { values } = this.state;
+
+                          if (values[key]) {
+                            values[key] = {
+                              ...values[key],
+                              cash: e.target.value,
+                            };
+                          } else {
+                            values[key] = {
+                              cash: e.target.value,
+                            }
+                          }
+
+                          this.setState({
+                            values,
+                          });
+                        }}
+                      />
                   </div>
                   <div>
-                    $ <input placeholder="Other" />
+                    $ <input
+                        value={this.state.values[key] && this.state.values[key].card}
+                        placeholder="Card"
+                        onChange={(e) => {
+                          const { values } = this.state;
+
+                          if (values[key]) {
+                            values[key] = {
+                              ...values[key],
+                              card: e.target.value,
+                            };
+                          } else {
+                            values[key] = {
+                              card: e.target.value,
+                            }
+                          }
+
+                          this.setState({
+                            values,
+                          });
+                        }}
+                      />
                   </div>
                   <div>
-                    $ <input placeholder="Misc" />
+                    <span>Cash &amp; Card Total: $&nbsp;
+                    { this._calculatedCashCardValues(key) }</span>
+                  </div>
+
+                  <div>
+                    $ <input
+                        value={this.state.values[key] && this.state.values[key].cheque}
+                        placeholder="Cheque"
+                        onChange={(e) => {
+                          const { values } = this.state;
+
+                          if (values[key]) {
+                            values[key] = {
+                              ...values[key],
+                              cheque: e.target.value,
+                            };
+                          } else {
+                            values[key] = {
+                              cheque: e.target.value,
+                            }
+                          }
+
+                          this.setState({
+                            values,
+                          });
+                        }}
+                      />
                   </div>
                   <div>
-                    <span>Other Total: { this.state.otherTotal }</span>
+                    $ <input
+                        placeholder="Other"
+                        value={this.state.values[key] && this.state.values[key].other}
+                        onChange={(e) => {
+                          const { values } = this.state;
+
+                          if (values[key]) {
+                            values[key] = {
+                              ...values[key],
+                              other: e.target.value,
+                            };
+                          } else {
+                            values[key] = {
+                              other: e.target.value,
+                            }
+                          }
+
+                          this.setState({
+                            values,
+                          });
+                        }}
+                      />
+                  </div>
+                  <div>
+                    $ <input
+                        placeholder="Misc"
+                        value={this.state.values[key] && this.state.values[key].misc}
+                        onChange={(e) => {
+                          const { values } = this.state;
+
+                          if (values[key]) {
+                            values[key] = {
+                              ...values[key],
+                              misc: e.target.value,
+                            };
+                          } else {
+                            values[key] = {
+                              misc: e.target.value,
+                            }
+                          }
+
+                          this.setState({
+                            values,
+                          });
+                        }}
+                      />
+                  </div>
+                  <div>
+                    <span>Other Total: $&nbsp;
+                    { this._calculatedOtherValues(key) }</span>
                   </div>
 
                 </div>
