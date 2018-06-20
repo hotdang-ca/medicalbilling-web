@@ -14,6 +14,7 @@ export class NewReportScreen extends React.Component {
     this.state = {
       from: undefined,
       to: undefined,
+      isReportSubmitted: false,
     };
   }
 
@@ -21,13 +22,7 @@ export class NewReportScreen extends React.Component {
     console.log('e', e);
   }
 
-  focusTo = () => {
-    // Focus to `to` field. A timeout is required here because the overlays
-    // already set timeouts to work well with input fields
-    this.timeout = setTimeout(() => this.to.getInput().focus(), 0);
-  }
-
-  showFromMonth = () => {
+  _showFromMonth = () => {
     const { from, to } = this.state;
     if (!from) {
       return;
@@ -37,13 +32,13 @@ export class NewReportScreen extends React.Component {
     }
   }
 
-  handleFromChange = (from) => {
+  _handleFromChange = (from) => {
     // Change the from date and focus the "to" input field
     this.setState({ from });
   }
 
-  handleToChange = (to) => {
-    this.setState({ to }, this.showFromMonth);
+  _handleToChange = (to) => {
+    this.setState({ to }, this._showFromMonth);
   }
 
   _renderAllTotals = (report) => {
@@ -67,8 +62,66 @@ export class NewReportScreen extends React.Component {
     return grandTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
+  _renderSubmittedReport = () => {
+    const { to, from, report } = this.state;
+    console.log('report', report);
+    let grandTotal = 0;
+
+    return (
+      <div className="summary-wrapper">
+        <h3>
+        <span>{ moment(from).format('MMM d') }</span>
+        <span> – </span>
+        <span>{ moment(to).format('MMM d') }</span>
+        <br />
+        Report Saved
+        </h3>
+
+        <div>
+          {
+            Object.keys(report).map((reportKey) => {
+              console.log('report key', reportKey);
+              const firstName = reportKey.split('_')[0];
+              const lastName = reportKey.split('_')[1];
+
+              const doctorName = `Dr. ${firstName} ${lastName}`;
+              let doctorTotal = 0;
+
+              Object.keys(report[reportKey]).forEach((itemKey) => {
+                doctorTotal += parseFloat(report[reportKey][itemKey]);
+                grandTotal += doctorTotal;
+              });
+
+              return (
+                <div className="doctor-summary-line">
+                  <span>{ doctorName }</span>
+                  <span className="doctor-summary-line-amount">
+                    { doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) }
+                  </span>
+                </div>
+              )
+            })
+          }
+          <div className="doctor-summary-line">
+            <span>&nbsp;</span>
+            <span className="doctor-summary-line-amount">
+              {
+                grandTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+              }
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   render() {
-    const { to, from } = this.state;
+    const { to, from, isReportSubmitted } = this.state;
+
+    if (isReportSubmitted) {
+      return this._renderSubmittedReport()
+    }
+
     const modifiers = { start: from, end: to };
 
     return (
@@ -93,7 +146,7 @@ export class NewReportScreen extends React.Component {
                   numberOfMonths: 2,
                   onDayClick: () => this.to.getInput().focus(),
                 }}
-                onDayChange={this.handleFromChange}
+                onDayChange={this._handleFromChange}
               />{' '}
               —{' '}
               <span>
@@ -112,7 +165,7 @@ export class NewReportScreen extends React.Component {
                     fromMonth: to,
                     numberOfMonths: 2,
                   }}
-                  onDayChange={this.handleToChange}
+                  onDayChange={this._handleToChange}
                 />
               </span>
             </div>
@@ -139,7 +192,11 @@ export class NewReportScreen extends React.Component {
                   report,
                 };
 
-                console.log('New report: ', reportPayload);
+                this.setState({
+                  isReportSubmitted: true,
+                });
+
+                // console.log('New report: ', reportPayload);
               }}
             >
               Finish Report
