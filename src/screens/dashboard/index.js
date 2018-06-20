@@ -362,8 +362,13 @@ class DashboardScreenComponent extends React.Component {
                 <span>
                   <strong>Location: </strong>
                   {
-                    doctor.location
-                    // todo: replace with location name, when our data model changes.
+                    doctor.locations.map((location) => {
+                      const { locations } = this.state;
+                      return locations.find((eachLocation) => {
+                        return eachLocation.id === location;
+                      }).name;
+                    })
+                    // todo: when more than one location is set... how should this look?
                   }
                 </span>
               </List.Content>
