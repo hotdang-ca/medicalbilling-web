@@ -7,6 +7,7 @@ import { DateTime } from '../../components';
 
 import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
+import { NewReportScreen } from '../new-report';
 
 class DashboardScreenComponent extends React.Component {
   constructor(props) {
@@ -22,12 +23,13 @@ class DashboardScreenComponent extends React.Component {
       newUserFirstName: undefined,
       newUserLastName: undefined,
       newUserRole: undefined,
+      newUserLocation: undefined,
     };
 
   }
 
   _onNewUserClicked = async () => {
-    const { newUsername, newUserPassword, newUserFirstName, newUserLastName, newUserRole } = this.state;
+    const { newUsername, newUserPassword, newUserFirstName, newUserLastName, newUserRole, newUserLocation } = this.state;
 
     this.setState({
       errorMessage: undefined,
@@ -40,6 +42,7 @@ class DashboardScreenComponent extends React.Component {
       newUserFirstName,
       newUserLastName,
       newUserRole,
+      newUserLocation,
       Utils.restoreJwtToken(),
     );
 
@@ -57,8 +60,6 @@ class DashboardScreenComponent extends React.Component {
       errorMessage = newUser && newUser.message || 'Something went wrong.';
     }
 
-
-
     this.setState({
       errorMessage,
       successMessage,
@@ -69,6 +70,7 @@ class DashboardScreenComponent extends React.Component {
       newUserFirstName: successMessage ? undefined : newUserFirstName,
       newUserLastName: successMessage ? undefined : newUserLastName,
       newUserRole: successMessage ? undefined : newUserRole,
+      newUserLocation: successMessage ? undefined : newUserLocation,
     });
   }
 
@@ -128,6 +130,21 @@ class DashboardScreenComponent extends React.Component {
             onChange={(e, v) => this.setState({ newUserRole: v.value })}
             options={[{ text: 'Administrator', value: 'admin' }, { text: 'Regular User', value: 'staff' }]}
           />
+
+          <Dropdown
+            value={this.state.newUserLocation}
+            fluid
+            selection
+            placeholder="User Location"
+            onChange={(e, v) => this.setState({ newUserLocation: v.value })}
+            options={this.state.locations && this.state.locations.map((location) => {
+              return ({
+                value: location.id,
+                text: location.name,
+              });
+            })
+          }
+          />
         </Form>
         <br />
         <Button
@@ -141,6 +158,7 @@ class DashboardScreenComponent extends React.Component {
             && this.state.newUserFirstName
             && this.state.newUserLastName
             && this.state.newUserRole
+            && this.state.newUserLocation
           )}
         >
           Add user {this.state.newUsername}
@@ -165,7 +183,8 @@ class DashboardScreenComponent extends React.Component {
                 <List.Header>{ user.firstName } { user.lastName }</List.Header>
                 <span>
                   <strong>Username:</strong> {user.username },&nbsp;
-                  <strong>Role:</strong> { user.role === 'admin' ? 'Administrator' : 'Staff' }
+                  <strong>Role:</strong> { user.role === 'admin' ? 'Administrator' : 'Staff' },&nbsp;
+                  <strong>Location:</strong> { user.location }
                 </span>
               </List.Content>
               <div style={{ width: '50%', textAlign: 'right' }}>
@@ -529,7 +548,10 @@ class DashboardScreenComponent extends React.Component {
               <ul>
                 <li
                   className={currentAdminTask === 'add-user' ? 'current-task' : null}
-                  onClick={() => this.setState({ currentAdminTask: 'add-user' })}
+                  onClick={() => {
+                    this._fetchLocations();
+                    this.setState({ currentAdminTask: 'add-user' })
+                  }}
                 >
                   Add User
                 </li>
@@ -537,6 +559,7 @@ class DashboardScreenComponent extends React.Component {
                   className={currentAdminTask === 'edit-user' ? 'current-task' : null}
                   onClick={async () => {
                     this._fetchUsers();
+                    this._fetchLocations();
                     this.setState({ currentAdminTask: 'edit-user' })}
                   }
                 >
@@ -595,6 +618,13 @@ class DashboardScreenComponent extends React.Component {
           <div>
             Admin Reports
           </div>
+        );
+
+      case '/dashboard/new-report':
+        return (
+          <NewReportScreen
+            user={this.props.user}
+          />
         );
 
       default:

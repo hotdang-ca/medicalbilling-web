@@ -49,7 +49,7 @@ export const ApiController = {
       return undefined;
     });
   },
-  addUser: (username, password, firstName, lastName, role, token) => {
+  addUser: (username, password, firstName, lastName, role, location, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_USERS}/`;
 
     const options = {
@@ -66,6 +66,7 @@ export const ApiController = {
         firstName,
         lastName,
         role,
+        location,
       }),
     };
 
