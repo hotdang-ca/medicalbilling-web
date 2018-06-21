@@ -4,7 +4,8 @@
   /* border: 1px solid var(--plum); */
   margin: 0;
   padding: 0;
-  margin-top: 118px;
+  margin-top: 64px;
+  padding-right: 150px;
 }
 
 input {
@@ -34,14 +35,14 @@ input {
   display: flex;
   flex-direction: row;
   overflow-x: scroll;
-  margin-right: 200px;
+  margin-right: 150px;
 }
 
 .doctor-card {
   border: 1px solid var(--plum);
   padding: 8px;
-  margin: 0 8px;
-  min-width: 200px;
+  margin: 0 16px;
+  min-width: 250px;
 }
 
 .input-doctor-search {

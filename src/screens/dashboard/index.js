@@ -25,7 +25,10 @@ class DashboardScreenComponent extends React.Component {
       newUserRole: undefined,
       newUserLocation: undefined,
     };
+  }
 
+  componentWillMount() {
+    this._fetchLocations();
   }
 
   _onNewUserClicked = async () => {
@@ -184,7 +187,12 @@ class DashboardScreenComponent extends React.Component {
                 <span>
                   <strong>Username:</strong> {user.username },&nbsp;
                   <strong>Role:</strong> { user.role === 'admin' ? 'Administrator' : 'Staff' },&nbsp;
-                  <strong>Location:</strong> { user.location }
+                  <strong>Location:</strong>
+                  {
+                    this.state.locations.find((eachLocation) => {
+                      return eachLocation.id === user.location;
+                    }).name
+                  }
                 </span>
               </List.Content>
               <div style={{ width: '50%', textAlign: 'right' }}>
@@ -262,7 +270,7 @@ class DashboardScreenComponent extends React.Component {
     let errorMessage = undefined;
     let successMessage = undefined;
     if (newPhysician && newPhysician.success) {
-      successMessage = `Successfully created Dr. ${newPhysician.doctor.firstName} ${newPhysician.doctor.lastName}`;
+      successMessage = `Successfully created Dr. ${newPhysician.doctor.firstName ? newPhysician.doctor.firstName : ''} ${newPhysician.doctor.lastName}`;
 
       this.newDoctorFirstnameInput.inputRef.value = '';
       this.newDoctorLastnameInput.inputRef.value = '';
@@ -334,8 +342,7 @@ class DashboardScreenComponent extends React.Component {
           fluid
           onClick={() => this._onNewPhysicianClicked()}
           disabled={!(
-            this.state.newPhysicianFirstName
-            && this.state.newPhysicianLastName
+            this.state.newPhysicianLastName
             && this.state.newPhysicianLocation
           )}
         >
@@ -362,8 +369,13 @@ class DashboardScreenComponent extends React.Component {
                 <span>
                   <strong>Location: </strong>
                   {
-                    doctor.location
-                    // todo: replace with location name, when our data model changes.
+                    doctor.locations.map((location) => {
+                      const { locations } = this.state;
+                      return locations.find((eachLocation) => {
+                        return eachLocation.id === location;
+                      }).name;
+                    })
+                    // todo: when more than one location is set... how should this look?
                   }
                 </span>
               </List.Content>
@@ -624,6 +636,7 @@ class DashboardScreenComponent extends React.Component {
         return (
           <NewReportScreen
             user={this.props.user}
+            locations={this.state.locations}
           />
         );
 

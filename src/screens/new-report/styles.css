@@ -5,13 +5,14 @@
   overflow-y: scroll;
   width: 100%;
   overflow-x: hidden;
-  margin-top: 110px;
   padding-bottom: 64px;
 }
 
 .content-header {
   text-align: left;
-  width: 100%;
+  text-align: left;
+  padding: 0 64px;
+  width: 80vw;
   display: flex;
   flex-direction: row;
   align-items: flex-start;
@@ -22,6 +23,8 @@
   width: 50%;
   margin: 0 auto;
   text-align: center;
+  height: 100vh;
+  overflow-y: auto;
 }
 
 .doctor-summary-line {
@@ -29,7 +32,7 @@
   border-bottom: 1px solid var(--plum);
   display: flex;
   flex-direction: row;
-  justify-content: space-around;
+  justify-content: flex-end;
   font-size: 1.6rem;
   line-height: 2.8rem;
 }
@@ -43,4 +46,12 @@ h3 {
   font-size: 4rem;
   color: var(--plum);
   opacity: 0.25;
+}
+
+@media print {
+  .doctor-summary-line {
+    font-size: 1.2rem;
+    line-height: initial;
+    border-bottom: 0.5px dotted var(--plum);
+  }
 }

@@ -65,7 +65,7 @@ export class ReportGenerator extends React.Component {
     }
 
     const filteredDoctors = doctorResult.doctors.filter((doctor) => {
-      return doctor.location === this.props.location;
+      return doctor.locations.includes(this.props.location);
     });
 
     this.setState({

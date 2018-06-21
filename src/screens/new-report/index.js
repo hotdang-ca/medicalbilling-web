@@ -11,6 +11,7 @@ import './styles.css';
 export class NewReportScreen extends React.Component {
   constructor(props) {
     super(props);
+
     this.state = {
       from: undefined,
       to: undefined,
@@ -81,6 +82,7 @@ export class NewReportScreen extends React.Component {
           {
             Object.keys(report).map((reportKey) => {
               console.log('report key', reportKey);
+
               const firstName = reportKey.split('_')[0];
               const lastName = reportKey.split('_')[1];
 
@@ -103,16 +105,29 @@ export class NewReportScreen extends React.Component {
             })
           }
           <div className="doctor-summary-line">
-            <span>&nbsp;</span>
+            <span><strong>TOTAL:</strong></span>
             <span className="doctor-summary-line-amount">
               {
-                grandTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+                this.state.totalString.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
               }
             </span>
           </div>
         </div>
       </div>
     );
+  }
+
+  _locationName = (locationId) => {
+    const location = this.props.locations && this.props.locations.filter((location) => {
+      return location.id === locationId
+    });
+
+    console.log('location', location);
+    if (location && location.length === 1) {
+      return location[0].name;
+    } else {
+      return null;
+    }
   }
 
   render() {
@@ -172,7 +187,11 @@ export class NewReportScreen extends React.Component {
           </div>
 
           <div>
-            <h4>{this.props.user.location}</h4>
+            <h4>
+            {
+              this._locationName(this.props.user.location)
+            }
+            </h4>
             <Button
               primary
               disabled={

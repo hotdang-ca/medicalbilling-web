@@ -240,6 +240,22 @@ export const ApiController = {
     });
   },
   deleteDoctor: (id, token) => {
-
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${id}`;
+    const options = {
+      method: 'delete',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return undefined;
+    });
   },
 }
