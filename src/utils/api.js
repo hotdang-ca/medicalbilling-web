@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:3000/api';
+const BASE_URL = process.env.API_BASE || 'http://localhost:3000/api';
 
 const ENDPOINT_SIGN_IN = 'signin';
 const ENDPOINT_USERS = 'users';
@@ -26,7 +26,7 @@ export const ApiController = {
       return parsedApiResult;
     }).catch((err) => {
       console.log('api error', err);
-      return undefined;
+      return { error: err };
     });
   },
   getUser: (user, token) => {

@@ -42,7 +42,7 @@ class LoginScreenComponent extends React.Component {
 
     const loginResult = await ApiController.signIn(username, password);
 
-    if (loginResult.success) {
+    if (loginResult && loginResult.success) {
       const { user, token } = loginResult;
       Utils.storeJwtToken(token);
 
@@ -53,7 +53,7 @@ class LoginScreenComponent extends React.Component {
       });
     }
 
-    if (loginResult.error) {
+    if (!loginResult || loginResult.error) {
       this.setState({
         error: loginResult.error,
         isLoading: false,
