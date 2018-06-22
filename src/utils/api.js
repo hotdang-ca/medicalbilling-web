@@ -1,9 +1,10 @@
-const BASE_URL = process.env.API_BASE || 'http://localhost:3000/api';
+const BASE_URL = process.env.API_BASE || '/api';
 
 const ENDPOINT_SIGN_IN = 'signin';
 const ENDPOINT_USERS = 'users';
 const ENDPOINT_CLINICS = 'clinics';
 const ENDPOINT_DOCTORS = 'doctors';
+const ENDPOINT_REPORTS = 'reports';
 
 export const ApiController = {
   signIn: (username, password) => {
@@ -258,4 +259,48 @@ export const ApiController = {
       return undefined;
     });
   },
+
+  postReport: (token, report) => {
+    const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/`;
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(report),
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return {};
+    });
+  },
+
+  listReports: (token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/`;
+    const options = {
+      method: 'get',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return { error: apiError };
+    });
+  }
 }

@@ -7,7 +7,8 @@ import { DateTime } from '../../components';
 
 import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
-import { NewReportScreen } from '../new-report';
+
+import { NewReportScreen, AdminReportsScreen } from '../../screens';
 
 class DashboardScreenComponent extends React.Component {
   constructor(props) {
@@ -627,9 +628,10 @@ class DashboardScreenComponent extends React.Component {
 
       case '/dashboard/admin/reports':
         return (
-          <div>
-            Admin Reports
-          </div>
+          <AdminReportsScreen
+            user={this.props.user}
+            locations={this.state.locations}
+          />
         );
 
       case '/dashboard/new-report':

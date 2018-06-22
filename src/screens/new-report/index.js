@@ -7,6 +7,8 @@ import { formatDate, parseDate } from 'react-day-picker/moment';
 
 import { ReportGenerator } from '../../components';
 import './styles.css';
+import Utils from '../../utils';
+import { ApiController } from '../../utils/api';
 
 export class NewReportScreen extends React.Component {
   constructor(props) {
@@ -16,6 +18,7 @@ export class NewReportScreen extends React.Component {
       from: undefined,
       to: undefined,
       isReportSubmitted: false,
+      isPostingReport: false,
     };
   }
 
@@ -122,7 +125,6 @@ export class NewReportScreen extends React.Component {
       return location.id === locationId
     });
 
-    console.log('location', location);
     if (location && location.length === 1) {
       return location[0].name;
     } else {
@@ -193,6 +195,7 @@ export class NewReportScreen extends React.Component {
             }
             </h4>
             <Button
+              loading={this.state.isPostingReport}
               primary
               disabled={
                 !(
@@ -201,7 +204,11 @@ export class NewReportScreen extends React.Component {
                   && this.state.from
                 )
               }
-              onClick={(e) => {
+              onClick={async (e) => {
+                this.setState({
+                  isPostingReport: true,
+                });
+
                 const { from, to, report, location } = this.state;
                 const reportPayload = {
                   from: moment(from).unix(),
@@ -211,18 +218,19 @@ export class NewReportScreen extends React.Component {
                   report,
                 };
 
+                const result = await ApiController.postReport(Utils.restoreJwtToken(), reportPayload);
+                console.log('result', result);
+                debugger;
                 this.setState({
                   isReportSubmitted: true,
                 });
-
-                // console.log('New report: ', reportPayload);
               }}
             >
               Finish Report
             </Button>
           </div>
         </div>
-        <div style={{ height: '100%', width: '100%', border: '0px solid #f00' }}>
+        <div style={{ paddingTop: 64, height: '100%', width: '100%', border: '0px solid #f00' }}>
           <ReportGenerator
             location={this.props.user.location}
             onChange={(report) => {
