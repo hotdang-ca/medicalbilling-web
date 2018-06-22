@@ -1,0 +1,55 @@
+.report-generator {
+  width: 100%;
+  height: 100%;
+  /* border: 1px solid var(--plum); */
+  margin: 0;
+  padding: 0;
+  margin-top: 64px;
+  padding-right: 150px;
+}
+
+input {
+  width: 90%;
+}
+
+.total-row {
+  padding-bottom: 16px;
+}
+
+.total-row > span {
+  font-weight: bold;
+}
+
+.doctor-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  color: white;
+  background-color: var(--plum);
+}
+
+.doctor-card-wrapper {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: row;
+  overflow-x: scroll;
+  margin-right: 150px;
+}
+
+.doctor-card {
+  border: 1px solid var(--plum);
+  padding: 8px;
+  margin: 0 16px;
+  min-width: 250px;
+}
+
+.input-doctor-search {
+  padding: 16px;
+  height: 44px;
+}
+
+.input-doctor-search-container {
+  width: 95%;
+}

@@ -1,7 +1,10 @@
-const BASE_URL = 'http://localhost:3000/api';
+const BASE_URL = process.env.API_BASE || '/api';
 
 const ENDPOINT_SIGN_IN = 'signin';
 const ENDPOINT_USERS = 'users';
+const ENDPOINT_CLINICS = 'clinics';
+const ENDPOINT_DOCTORS = 'doctors';
+const ENDPOINT_REPORTS = 'reports';
 
 export const ApiController = {
   signIn: (username, password) => {
@@ -24,24 +27,280 @@ export const ApiController = {
       return parsedApiResult;
     }).catch((err) => {
       console.log('api error', err);
-      return undefined;
+      return { error: err };
     });
   },
   getUser: (user, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_USERS}/${user}`;
-    return fetch(URL, {
+    const options = {
       method: 'get',
       headers: {
         'Authorization': `Bearer ${token}`,
         'user-agent': 'medicalbilling-web',
       },
-    }).then((res) => {
+    };
+
+    return fetch(URL, options)
+    .then((res) => {
       return res.json();
     }).then((parsedApiResult) => {
       return parsedApiResult;
     }).catch((err) => {
       console.log('api error', err);
       return undefined;
+    });
+  },
+  addUser: (username, password, firstName, lastName, role, location, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_USERS}/`;
+
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        username,
+        password,
+        firstName,
+        lastName,
+        role,
+        location,
+      }),
+    };
+
+    // console.log('options', options);
+
+    return fetch(URL, options)
+    .then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log('api error', err);
+      return undefined;
+    });
+
+  },
+  listUsers: (token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_USERS}/`;
+    const options = {
+      method: 'get',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return [];
+    });
+  },
+  deleteUser: (username, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_USERS}/${username}`;
+    const options = {
+      method: 'delete',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return undefined;
+    });
+  },
+
+  listLocations: (token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/`;
+    const options = {
+      method: 'get',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return [];
+    });
+  },
+  addLocation: (name, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/`;
+
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        name,
+      }),
+    };
+
+    return fetch(URL, options)
+    .then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log('api error', err);
+      return undefined;
+    });
+  },
+  deleteLocation: (location, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/${location.id}`;
+    const options = {
+      method: 'delete',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return undefined;
+    });
+  },
+
+  listDoctors: (token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/`;
+    const options = {
+      method: 'get',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return [];
+    });
+  },
+  addDoctor: (firstName, lastName, location, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/`;
+
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        firstName,
+        lastName,
+        location,
+      }),
+    };
+
+    return fetch(URL, options)
+    .then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log('api error', err);
+      return undefined;
+    });
+  },
+  deleteDoctor: (id, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${id}`;
+    const options = {
+      method: 'delete',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return undefined;
+    });
+  },
+
+  postReport: (token, report) => {
+    const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/`;
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(report),
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return {};
+    });
+  },
+
+  listReports: (token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/`;
+    const options = {
+      method: 'get',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return { error: apiError };
     });
   }
 }

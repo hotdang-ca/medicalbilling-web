@@ -1,8 +1,10 @@
 import React, { Component } from 'react';
-import { Switch, BrowserRouter as Router, Route } from 'react-router-dom';
+import { Redirect, Switch, BrowserRouter as Router, Route } from 'react-router-dom';
 
-import { LoginScreen } from './screens/login';
+import { LoginScreen, DashboardScreen, NewReportScreen } from './screens';
+
 import { TopRightBranding } from './components';
+import Utils from './utils';
 
 // TODO: react router goes here
 
@@ -15,15 +17,26 @@ class App extends Component {
     }
   }
 
+  _renderNoMatch = (props) => {
+    if (this.state.user) {
+      return <Redirect {...props} to="/dashboard" />
+    }
+
+    return <Redirect {...props} to="/login" />
+  }
+
   _renderDashboardRoute = (props) => {
-    if (!this.state.user) {
-      props.history.push('/login');
+    if (!this.state.user || !Utils.restoreJwtToken() ) {
+      return <Redirect to="/login" />
     }
 
     const { user } = this.state;
 
     return (
-      <div>DASHBOARD { user && `for ${user.firstName}` }</div>
+      <DashboardScreen
+        user={user}
+        {...props}
+      />
     );
   }
 
@@ -37,14 +50,14 @@ class App extends Component {
           }, () => {
             props.history.push('/dashboard');
           });
-          // save the token
-          // console.log('jwt token', token);
         }}
       />
     );
   }
 
-  componentWillMount() {
+  _renderSignout = () => {
+    Utils.destroyJwtToken();
+    return <Redirect to="/" />
   }
 
   render() {
@@ -61,10 +74,20 @@ class App extends Component {
               path="/login"
               render={(props) => this._renderLoginRoute(props)}
             />
+
             <Route
-              exact
               path="/dashboard"
               render={(props) => this._renderDashboardRoute(props)}
+            />
+
+            <Route
+              exact
+              path="/logout"
+              render={() => this._renderSignout() }
+            />
+
+            <Route
+              render={() => this._renderNoMatch() }
             />
           </Switch>
         </Router>
