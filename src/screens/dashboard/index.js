@@ -9,6 +9,7 @@ import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
 
 import { NewReportScreen, AdminReportsScreen } from '../../screens';
+import { POINT_CONVERSION_COMPRESSED } from 'constants';
 
 class DashboardScreenComponent extends React.Component {
   constructor(props) {
@@ -181,27 +182,35 @@ class DashboardScreenComponent extends React.Component {
         {
           users && users.map((user) => (
             <List.Item
-              style={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+              style={{ border: '1px solid #efefef', padding: 8, margin: 8, display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
               key={user.username}
             >
               <List.Content style={{ width: '100%' }}>
                 <List.Header>{ user.firstName } { user.lastName }</List.Header>
                 <span>
                   <strong>Username:</strong> {user.username },&nbsp;
-                  <strong>Role:</strong> { user.role === 'admin' ? 'Administrator' : 'Staff' },&nbsp;
+                  <strong>Role:</strong> { user.role === 'admin' ? 'Administrator' : 'Staff' }
+                  <br/>
                   <strong>Locations:</strong>
                   {
                     user.locations && user.locations.map((location) => {
                       return this.state.locations.find((eachLocation) => {
                         return eachLocation.id === location;
                       }).name
-                    })
+                    }).join()
                   }
                 </span>
               </List.Content>
               <div style={{ width: '50%', textAlign: 'right' }}>
-
                 <Modal
+                  onClose={() => {
+                    this.setState({
+                      isLocationsModalOpen: false,
+                      newUserLocations: undefined,
+                    }, () => {
+                      this._fetchUsers();
+                    });
+                  }}
                   open={this.state.isLocationsModalOpen}
                   trigger={
                     <Button
@@ -209,7 +218,7 @@ class DashboardScreenComponent extends React.Component {
                       size="mini"
                       onClick={() => this.setState({ isLocationsModalOpen: true, editingUser: user })}
                     >
-                      Manage<br/>Locations
+                      Locations
                     </Button>
                   }
                 >
@@ -257,7 +266,14 @@ class DashboardScreenComponent extends React.Component {
                     <Modal.Actions>
                       <Button
                         negative
-                        onClick={() => this.setState({ isLocationsModalOpen: false, newUserLocations: [] })}
+                        onClick={() => {
+                          this.setState({
+                            isLocationsModalOpen: false,
+                            newUserLocations: undefined,
+                        }, () => {
+                          this._fetchUsers();
+                        });
+                      }}
                       >
                         Cancel
                       </Button>
@@ -276,12 +292,12 @@ class DashboardScreenComponent extends React.Component {
                           });
 
                           const result = await ApiController.updateUser(Utils.restoreJwtToken(), userObject);
-                          console.log(result);
 
                           this.setState({
                             isLoading: false,
                             isLocationsModalOpen: !result.success,
-                            newUserLocations: [],
+                            newUserLocations: undefined,
+                            editingUser: undefined,
                           }, () => {
                             this._fetchUsers();
                           });
@@ -291,12 +307,12 @@ class DashboardScreenComponent extends React.Component {
                   </Modal.Content>
                 </Modal>
 
-                <Button
+                {/* <Button
                   color="olive"
                   size="mini"
                 >
                   Change<br/>Password
-                </Button>
+                </Button> */}
                 <Button
                   size="mini"
                   negative
@@ -456,7 +472,7 @@ class DashboardScreenComponent extends React.Component {
         {
           doctors && doctors.map((doctor) => (
             <List.Item
-              style={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+              style={{ border: '1px solid #efefef', padding: 8, margin: 8, display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
               key={doctor.username}
             >
               <List.Content style={{ width: '100%' }}>
@@ -475,12 +491,122 @@ class DashboardScreenComponent extends React.Component {
                 </span>
               </List.Content>
               <div style={{ width: '50%', textAlign: 'right' }}>
-                <Button
-                  color="olive"
-                  size="mini"
+                <Modal
+                  onClose={() => {
+                    this.setState({
+                      isPhysicianLocationsModalOpen: false,
+                      editingDoctor: undefined,
+                      newUserLocations: undefined,
+                    }, () => {
+                      this._fetchPhysicians();
+                    });
+                  }}
+                  open={this.state.isPhysicianLocationsModalOpen}
+                  trigger={
+                    <Button
+                      color="olive"
+                      size="mini"
+                      onClick={() => {
+                        this.setState({
+                          isPhysicianLocationsModalOpen: true,
+                          editingDoctor: doctor
+                        });
+                      }}
+                    >
+                      Locations
+                    </Button>
+                  }
                 >
-                  Manage<br/>Locations
-                </Button>
+                  <Modal.Header>Manage Locations for {this.state.editingDoctor && this.state.editingDoctor.firstName} {this.state.editingDoctor && this.state.editingDoctor.lastName}</Modal.Header>
+                  <Modal.Content>
+                    <h3>Locations</h3>
+
+                    {
+                      this.state.locations.map((location) => {
+                        return (
+                          <div key={location.name}>
+                            <Checkbox
+                              label={location.name}
+                              onChange={(e, { checked} ) => {
+                                let newUserLocations;
+
+                                if (typeof this.state.newUserLocations === 'undefined') {
+                                  newUserLocations = this.state.editingDoctor && this.state.editingDoctor.locations || [];
+                                } else {
+                                  newUserLocations = this.state.newUserLocations;
+                                }
+
+                                if (checked) {
+                                  newUserLocations.push(location.id);
+                                } else {
+                                  newUserLocations = newUserLocations.filter(element => element !== location.id);
+                                }
+
+                                this.setState({
+                                  newUserLocations,
+                                });
+                              }}
+                              defaultChecked={
+                                this.state.editingDoctor && this.state.editingDoctor.locations.find((userLocation) => {
+                                  return userLocation === location.id;
+                                }) || this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
+                              }
+                            />
+                          </div>
+                        );
+                      })
+                    }
+
+                    <Divider />
+                    <Modal.Actions>
+                      <Button
+                        negative
+                        onClick={() => {
+                          this.setState({
+                            isPhysicianLocationsModalOpen: false,
+                            editingDoctor: undefined,
+                            newUserLocations: undefined,
+                          }, () => {
+                            this._fetchPhysicians();
+                          });
+                        }}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        positive
+                        labelPosition='right'
+                        icon='checkmark'
+                        loading={this.state.isLoading}
+                        content='Save'
+                        onClick={async () => {
+                          const doctorObject = this.state.editingDoctor || {};
+                          doctorObject.locations = this.state.newUserLocations || [];
+
+                          this.setState({
+                            isLoading: true,
+                          });
+
+                          const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
+
+                          this.setState({
+                            isLoading: false,
+                            isPhysicianLocationsModalOpen: !result.success,
+                            newUserLocations: undefined,
+                            editingDoctor: undefined,
+                          }, () => {
+                            this._fetchPhysicians();
+                          });
+                        }}
+                      />
+                    </Modal.Actions>
+                  </Modal.Content>
+                </Modal>
+
+
+
+
                 <Button
                   size="mini"
                   negative
@@ -546,7 +672,7 @@ class DashboardScreenComponent extends React.Component {
       {
         locations && locations.map((location) => (
           <List.Item
-            style={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+            style={{ border: '1px solid #efefef', padding: 8, margin: 8, display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
             key={location.id}
           >
             <List.Content style={{ width: '100%' }}>

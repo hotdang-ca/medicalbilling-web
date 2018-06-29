@@ -105,7 +105,6 @@ export const ApiController = {
       return [];
     });
   },
-
   updateUser: (token, newUserObject) => {
     const URL = `${BASE_URL}/${ENDPOINT_USERS}/${newUserObject.username}`;
 
@@ -263,6 +262,30 @@ export const ApiController = {
       return parsedApiResult;
     }).catch((err) => {
       console.log('api error', err);
+      return undefined;
+    });
+  },
+  updateDoctor: (token, newDoctorObject) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${newDoctorObject.id}`;
+
+    const options = {
+      method: 'PATCH',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(newDoctorObject),
+    };
+
+    return fetch(URL, options)
+    .then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log(err);
       return undefined;
     });
   },

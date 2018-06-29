@@ -3,6 +3,7 @@ import { Button, Dropdown } from 'semantic-ui-react';
 import DayPickerInput from 'react-day-picker/DayPickerInput';
 import 'react-day-picker/lib/style.css';
 import moment from 'moment';
+import { withRouter } from 'react-router-dom';
 import { formatDate, parseDate } from 'react-day-picker/moment';
 
 import { ReportGenerator } from '../../components';
@@ -10,7 +11,7 @@ import './styles.css';
 import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
 
-export class NewReportScreen extends React.Component {
+class NewReportScreenComponent extends React.Component {
   constructor(props) {
     super(props);
 
@@ -121,6 +122,10 @@ export class NewReportScreen extends React.Component {
                 this.state.totalString.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
               }
             </span>
+          </div>
+          <div className="non-printable" style={{ marginTop: 32 }}>
+            <Button primary size="large" onClick={() => window.print()}>Print</Button><br />
+            <Button size="mini" onClick={() => this.props.history.push('/dashboard')}>Close</Button>
           </div>
         </div>
       </div>
@@ -259,3 +264,5 @@ export class NewReportScreen extends React.Component {
     );
   }
 }
+
+export const NewReportScreen = withRouter(NewReportScreenComponent);

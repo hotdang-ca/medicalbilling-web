@@ -61,7 +61,6 @@ export class ReportGenerator extends React.Component {
     if (!doctorResult || typeof doctorResult.doctors === 'undefined') {
       return;
     }
-    debugger;
 
     const filteredDoctors = doctorResult.doctors.filter((doctor) => {
       return doctor.locations.includes(this.props.location);

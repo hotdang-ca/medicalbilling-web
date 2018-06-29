@@ -37,3 +37,9 @@ h3.inverse {
 .plum-text {
   color: var(--plum) !important;
 }
+
+@media print {
+  .non-printable {
+    display: none;
+  }
+}
