@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from 'semantic-ui-react';
+import { Button, Dropdown } from 'semantic-ui-react';
 import DayPickerInput from 'react-day-picker/DayPickerInput';
 import 'react-day-picker/lib/style.css';
 import moment from 'moment';
@@ -17,9 +17,18 @@ export class NewReportScreen extends React.Component {
     this.state = {
       from: undefined,
       to: undefined,
+      location: undefined,
       isReportSubmitted: false,
       isPostingReport: false,
     };
+  }
+
+  componentDidMount() {
+    if (this.props.user && !this.state.location) {
+      this.setState({
+        location: this.props.user.locations[0],
+      });
+    }
   }
 
   _handleDayClick = (e) => {
@@ -67,8 +76,7 @@ export class NewReportScreen extends React.Component {
   }
 
   _renderSubmittedReport = () => {
-    const { to, from, report } = this.state;
-    console.log('report', report);
+    const { to, from, report, location } = this.state;
     let grandTotal = 0;
 
     return (
@@ -84,7 +92,6 @@ export class NewReportScreen extends React.Component {
         <div>
           {
             Object.keys(report).map((reportKey) => {
-              console.log('report key', reportKey);
 
               const firstName = reportKey.split('_')[0];
               const lastName = reportKey.split('_')[1];
@@ -120,16 +127,23 @@ export class NewReportScreen extends React.Component {
     );
   }
 
-  _locationName = (locationId) => {
-    const location = this.props.locations && this.props.locations.filter((location) => {
-      return location.id === locationId
+  _renderLocationPicker = (locations) => {
+    const options = locations.map((location) => {
+      const locationObject = this.props.locations && this.props.locations.filter((loc) => {
+        return loc.id === location;
+      })[0];
+
+      return { text: locationObject.name, value: locationObject.id }
     });
 
-    if (location && location.length === 1) {
-      return location[0].name;
-    } else {
-      return null;
-    }
+    return (
+      <Dropdown
+        inline
+        options={options}
+        defaultValue={options[0].value}
+        onChange={(e, { value }) => this.setState({ location: value })}
+      />
+    );
   }
 
   render() {
@@ -191,7 +205,7 @@ export class NewReportScreen extends React.Component {
           <div>
             <h4>
             {
-              this._locationName(this.props.user.location)
+              this._renderLocationPicker(this.props.user.locations)
             }
             </h4>
             <Button
@@ -213,14 +227,13 @@ export class NewReportScreen extends React.Component {
                 const reportPayload = {
                   from: moment(from).unix(),
                   to: moment(to).unix(),
-                  location: this.props.user.location,
+                  location: this.state.location,
                   user: this.props.user.username,
                   report,
                 };
 
                 const result = await ApiController.postReport(Utils.restoreJwtToken(), reportPayload);
-                console.log('result', result);
-                debugger;
+
                 this.setState({
                   isReportSubmitted: true,
                 });
@@ -232,7 +245,7 @@ export class NewReportScreen extends React.Component {
         </div>
         <div style={{ paddingTop: 64, height: '100%', width: '100%', border: '0px solid #f00' }}>
           <ReportGenerator
-            location={this.props.user.location}
+            location={this.state.location}
             onChange={(report) => {
               this.setState({
                 report,
