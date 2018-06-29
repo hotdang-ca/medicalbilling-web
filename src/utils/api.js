@@ -105,6 +105,32 @@ export const ApiController = {
       return [];
     });
   },
+
+  updateUser: (token, newUserObject) => {
+    const URL = `${BASE_URL}/${ENDPOINT_USERS}/${newUserObject.username}`;
+
+    const options = {
+      method: 'PATCH',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(newUserObject),
+    };
+
+    return fetch(URL, options)
+    .then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log(err);
+      return undefined;
+    });
+  },
+
   deleteUser: (username, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_USERS}/${username}`;
     const options = {

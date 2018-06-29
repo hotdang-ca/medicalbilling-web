@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Form, Input, Image, Dropdown, Button, Message, List } from 'semantic-ui-react';
+import { Modal, Divider, Form, Input, Image, Dropdown, Button, Message, List, Checkbox } from 'semantic-ui-react';
 
 import './styles.css';
 import { DateTime } from '../../components';
@@ -19,6 +19,7 @@ class DashboardScreenComponent extends React.Component {
       isLoading: false,
       locations: [],
 
+      newUserLocations: undefined,
       newUsername: undefined,
       newUserPassword: undefined,
       newUserFirstName: undefined,
@@ -188,15 +189,108 @@ class DashboardScreenComponent extends React.Component {
                 <span>
                   <strong>Username:</strong> {user.username },&nbsp;
                   <strong>Role:</strong> { user.role === 'admin' ? 'Administrator' : 'Staff' },&nbsp;
-                  <strong>Location:</strong>
+                  <strong>Locations:</strong>
                   {
-                    this.state.locations.find((eachLocation) => {
-                      return eachLocation.id === user.location;
-                    }).name
+                    user.locations && user.locations.map((location) => {
+                      return this.state.locations.find((eachLocation) => {
+                        return eachLocation.id === location;
+                      }).name
+                    })
                   }
                 </span>
               </List.Content>
               <div style={{ width: '50%', textAlign: 'right' }}>
+
+                <Modal
+                  open={this.state.isLocationsModalOpen}
+                  trigger={
+                    <Button
+                      color="olive"
+                      size="mini"
+                      onClick={() => this.setState({ isLocationsModalOpen: true, editingUser: user })}
+                    >
+                      Manage<br/>Locations
+                    </Button>
+                  }
+                >
+                  <Modal.Header>Manage Locations for {this.state.editingUser && this.state.editingUser.firstName} {this.state.editingUser && this.state.editingUser.lastName}</Modal.Header>
+                  <Modal.Content>
+                    <h3>Locations</h3>
+
+                    {
+                      this.state.locations.map((location) => {
+                        return (
+                          <div key={location.name}>
+                            <Checkbox
+                              label={location.name}
+                              onChange={(e, { checked} ) => {
+                                let newUserLocations;
+
+                                if (typeof this.state.newUserLocations === 'undefined') {
+                                  newUserLocations = this.state.editingUser && this.state.editingUser.locations || [];
+                                } else {
+                                  newUserLocations = this.state.newUserLocations;
+                                }
+
+                                if (checked) {
+                                  newUserLocations.push(location.id);
+                                } else {
+                                  newUserLocations = newUserLocations.filter(element => element !== location.id);
+                                }
+
+                                this.setState({
+                                  newUserLocations,
+                                });
+                              }}
+                              defaultChecked={
+                                this.state.editingUser && this.state.editingUser.locations.find((userLocation) => {
+                                  return userLocation === location.id;
+                                }) || this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
+                              }
+                            />
+                          </div>
+                        );
+                      })
+                    }
+
+                    <Divider />
+                    <Modal.Actions>
+                      <Button
+                        negative
+                        onClick={() => this.setState({ isLocationsModalOpen: false, newUserLocations: [] })}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        positive
+                        labelPosition='right'
+                        icon='checkmark'
+                        loading={this.state.isLoading}
+                        content='Save'
+                        onClick={async () => {
+                          const userObject = this.state.editingUser || {};
+                          userObject.locations = this.state.newUserLocations || [];
+                          this.setState({
+                            isLoading: true,
+                          });
+
+                          const result = await ApiController.updateUser(Utils.restoreJwtToken(), userObject);
+                          console.log(result);
+
+                          this.setState({
+                            isLoading: false,
+                            isLocationsModalOpen: !result.success,
+                            newUserLocations: [],
+                          }, () => {
+                            this._fetchUsers();
+                          });
+                        }}
+                      />
+                    </Modal.Actions>
+                  </Modal.Content>
+                </Modal>
+
                 <Button
                   color="olive"
                   size="mini"
