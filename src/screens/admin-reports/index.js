@@ -1,14 +1,20 @@
 import React from 'react';
 import { Button } from 'semantic-ui-react';
+import  moment from 'moment';
 
 import { ApiController } from '../../utils/api';
 import Utils from '../../utils';
+import { ReportSummary } from '../../components';
 
+import './style.css';
+
+const DATE_FORMAT = "MMM D";
 export class AdminReportsScreen extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
       reports: [],
+      viewingReport: undefined,
     }
   }
 
@@ -35,36 +41,70 @@ export class AdminReportsScreen extends React.Component {
     }
   }
 
+  _updateViewingReport = (viewingReport) => {
+    this.setState({
+      viewingReport,
+    });
+  }
+
   _renderReportTable = (reports) => {
     if (reports.length === 0) {
       return <div />
     }
 
-    return reports.map((report, idx) => {
-      return (
-        <div key={idx}>
-          <strong>From:</strong> { report.from } |
-          <strong>To:</strong> { report.to } |
-          <strong>User: </strong> { report.user } |
-          <strong>Location:</strong> { this._locationName(report.location) }
-          <Button
-            primary
-          >
-            View
-          </Button>
-        </div>
-      );
-    })
+    return (
+      <div className="report-items">
+      {
+        reports.map((report, idx) => {
+          return (
+            <div key={idx} className="report-item">
+              <div>
+                <strong>Date: </strong>
+                { moment(report.from * 1000).format(DATE_FORMAT) }
+                -
+                { moment(report.to * 1000).format(DATE_FORMAT) }<br/>
+                <strong>User: </strong> { report.user }<br/>
+                <strong>Location:</strong> { this._locationName(report.location) }
+              </div>
+              <div>
+                <Button
+                  primary
+                  onClick={() => this._updateViewingReport(report)}
+                >
+                  View
+                </Button>
+              </div>
+            </div>
+          );
+        })
+      }
+      </div>
+    );
   }
 
   render() {
-    const { reports } = this.state;
+    const { reports, viewingReport } = this.state;
+    const { locations } = this.props;
 
-    return (
-      <div>
-        <h3>Admin REPORTZ</h3>
-        { this._renderReportTable(reports) }
-      </div>
-    );
+    if (viewingReport) {
+      const location = locations.find((loc) => viewingReport.location === loc.id);
+
+      return (
+        <ReportSummary
+          from={viewingReport.from}
+          to={viewingReport.to}
+          report={viewingReport.report}
+          location={location && location.name}
+          onCloseClicked={() => this.setState({ viewingReport: undefined })}
+        />
+      );
+    } else {
+      return (
+        <div style={{ width: '100%' }}>
+          <h3>Admin REPORTZ</h3>
+          { this._renderReportTable(reports) }
+        </div>
+      );
+    }
   }
 }

@@ -20,6 +20,8 @@ class DashboardScreenComponent extends React.Component {
       isLoading: false,
       locations: [],
 
+      isLocationsModalOpen: {},
+      isPhysicianLocationsModalOpen: {},
       newUserLocations: undefined,
       newUsername: undefined,
       newUserPassword: undefined,
@@ -210,18 +212,25 @@ class DashboardScreenComponent extends React.Component {
                 <Modal
                   onClose={() => {
                     this.setState({
-                      isLocationsModalOpen: false,
+                      isLocationsModalOpen: {
+                        ...this.state.isLocationsModalOpen,
+                        [user.username]: false,
+                      },
                       newUserLocations: undefined,
                     }, () => {
                       this._fetchUsers();
                     });
                   }}
-                  open={this.state.isLocationsModalOpen}
+                  open={this.state.isLocationsModalOpen[user.username]}
                   trigger={
                     <Button
                       color="olive"
                       size="mini"
-                      onClick={() => this.setState({ isLocationsModalOpen: true, editingUser: user })}
+                      onClick={() => this.setState({
+                        isLocationsModalOpen: {
+                          ...this.state.isLocationsModalOpen,
+                          [user.username]: true,
+                        }, editingUser: user })}
                     >
                       Locations
                     </Button>
@@ -273,7 +282,10 @@ class DashboardScreenComponent extends React.Component {
                         negative
                         onClick={() => {
                           this.setState({
-                            isLocationsModalOpen: false,
+                            isLocationsModalOpen: {
+                              ...this.state.isLocationsModalOpen,
+                              [user.username]: false,
+                            },
                             newUserLocations: undefined,
                         }, () => {
                           this._fetchUsers();
@@ -300,7 +312,10 @@ class DashboardScreenComponent extends React.Component {
 
                           this.setState({
                             isLoading: false,
-                            isLocationsModalOpen: !result.success,
+                            isLocationsModalOpen: {
+                              ...this.state.isLocationsModalOpen,
+                              [user.username]: !result.success,
+                            },
                             newUserLocations: undefined,
                             editingUser: undefined,
                           }, () => {
@@ -475,164 +490,174 @@ class DashboardScreenComponent extends React.Component {
         style={{ paddingLeft: 16, paddingRight: 16, border: '0px solid #000', maxHeight: '70vh', overflowY: 'scroll', }}
       >
         {
-          doctors && doctors.map((doctor) => (
-            <List.Item
-              style={{ border: '1px solid #efefef', padding: 8, margin: 8, display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
-              key={doctor.username}
-            >
-              <List.Content style={{ width: '100%' }}>
-                <List.Header>{ doctor.firstName } { doctor.lastName }</List.Header>
-                <span>
-                  <strong>Location: </strong>
-                  {
-                    doctor.locations.map((location) => {
-                      const { locations } = this.state;
-                      const foundLocation = locations.find((eachLocation) => {
-                        return eachLocation.id === location;
-                      });
+          doctors && doctors.map((doctor) => {
+            const key = `${doctor.firstName}_${doctor.lastName}`;
 
-                      if (foundLocation) {
-                        return foundLocation.name;
-                      } else {
-                        console.log(`Doctor Location ${location} does not exist in full list of locations.`);
-                        return 'UNKNOWN';
-                      }
-                    }).join(', ')
-                    // todo: when more than one location is set... how should this look?
-                  }
-                </span>
-              </List.Content>
-              <div style={{ width: '50%', textAlign: 'right' }}>
-                <Modal
-                  onClose={() => {
-                    this.setState({
-                      isPhysicianLocationsModalOpen: false,
-                      editingDoctor: undefined,
-                      newUserLocations: undefined,
-                    }, () => {
-                      this._fetchPhysicians();
-                    });
-                  }}
-                  open={this.state.isPhysicianLocationsModalOpen}
-                  trigger={
-                    <Button
-                      color="olive"
-                      size="mini"
-                      onClick={() => {
-                        this.setState({
-                          isPhysicianLocationsModalOpen: true,
-                          editingDoctor: doctor
-                        });
-                      }}
-                    >
-                      Locations
-                    </Button>
-                  }
-                >
-                  <Modal.Header>Manage Locations for {this.state.editingDoctor && this.state.editingDoctor.firstName} {this.state.editingDoctor && this.state.editingDoctor.lastName}</Modal.Header>
-                  <Modal.Content>
-                    <h3>Locations</h3>
-
+            return (
+              <List.Item
+                style={{ border: '1px solid #efefef', padding: 8, margin: 8, display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+                key={key}
+              >
+                <List.Content style={{ width: '100%' }}>
+                  <List.Header>{ doctor.firstName } { doctor.lastName }</List.Header>
+                  <span>
+                    <strong>Location: </strong>
                     {
-                      this.state.locations.map((location) => {
-                        return (
-                          <div key={location.name}>
-                            <Checkbox
-                              label={location.name}
-                              onChange={(e, { checked} ) => {
-                                let newUserLocations;
+                      doctor.locations.map((location) => {
+                        const { locations } = this.state;
+                        const foundLocation = locations.find((eachLocation) => {
+                          return eachLocation.id === location;
+                        });
 
-                                if (typeof this.state.newUserLocations === 'undefined') {
-                                  newUserLocations = this.state.editingDoctor && this.state.editingDoctor.locations || [];
-                                } else {
-                                  newUserLocations = this.state.newUserLocations;
-                                }
-
-                                if (checked) {
-                                  newUserLocations.push(location.id);
-                                } else {
-                                  newUserLocations = newUserLocations.filter(element => element !== location.id);
-                                }
-
-                                this.setState({
-                                  newUserLocations,
-                                });
-                              }}
-                              defaultChecked={
-                                this.state.editingDoctor && this.state.editingDoctor.locations.find((userLocation) => {
-                                  return userLocation === location.id;
-                                }) || this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
-                              }
-                            />
-                          </div>
-                        );
-                      })
+                        if (foundLocation) {
+                          return foundLocation.name;
+                        } else {
+                          console.log(`Doctor Location ${location} does not exist in full list of locations.`);
+                          return 'UNKNOWN';
+                        }
+                      }).join(', ')
+                      // todo: when more than one location is set... how should this look?
                     }
-
-                    <Divider />
-                    <Modal.Actions>
+                  </span>
+                </List.Content>
+                <div style={{ width: '50%', textAlign: 'right' }}>
+                  <Modal
+                    onClose={() => {
+                      this.setState({
+                        isPhysicianLocationsModalOpen: false,
+                        editingDoctor: undefined,
+                        newUserLocations: undefined,
+                      }, () => {
+                        this._fetchPhysicians();
+                      });
+                    }}
+                    open={this.state.isPhysicianLocationsModalOpen[key]}
+                    trigger={
                       <Button
-                        negative
+                        color="olive"
+                        size="mini"
                         onClick={() => {
                           this.setState({
-                            isPhysicianLocationsModalOpen: false,
-                            editingDoctor: undefined,
-                            newUserLocations: undefined,
-                          }, () => {
-                            this._fetchPhysicians();
+                            isPhysicianLocationsModalOpen: {
+                              ...this.state.isPhysicianLocationsModalOpen,
+                              [key]: true,
+                            },
+                            editingDoctor: doctor
                           });
                         }}
                       >
-                        Cancel
+                        Locations
                       </Button>
+                    }
+                  >
+                    <Modal.Header>Manage Locations for {this.state.editingDoctor && this.state.editingDoctor.firstName} {this.state.editingDoctor && this.state.editingDoctor.lastName}</Modal.Header>
+                    <Modal.Content>
+                      <h3>Locations</h3>
 
-                      <Button
-                        positive
-                        labelPosition='right'
-                        icon='checkmark'
-                        loading={this.state.isLoading}
-                        content='Save'
-                        onClick={async () => {
-                          const doctorObject = this.state.editingDoctor || {};
-                          doctorObject.locations = this.state.newUserLocations || [];
+                      {
+                        this.state.locations.map((location) => {
+                          return (
+                            <div key={location.name}>
+                              <Checkbox
+                                label={location.name}
+                                onChange={(e, { checked} ) => {
+                                  let newUserLocations;
 
-                          this.setState({
-                            isLoading: true,
-                          });
+                                  if (typeof this.state.newUserLocations === 'undefined') {
+                                    newUserLocations = this.state.editingDoctor && this.state.editingDoctor.locations || [];
+                                  } else {
+                                    newUserLocations = this.state.newUserLocations;
+                                  }
 
-                          const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
+                                  if (checked) {
+                                    newUserLocations.push(location.id);
+                                  } else {
+                                    newUserLocations = newUserLocations.filter(element => element !== location.id);
+                                  }
 
-                          this.setState({
-                            isLoading: false,
-                            isPhysicianLocationsModalOpen: !result.success,
-                            newUserLocations: undefined,
-                            editingDoctor: undefined,
-                          }, () => {
-                            this._fetchPhysicians();
-                          });
-                        }}
-                      />
-                    </Modal.Actions>
-                  </Modal.Content>
-                </Modal>
+                                  this.setState({
+                                    newUserLocations,
+                                  });
+                                }}
+                                defaultChecked={
+                                  this.state.editingDoctor && this.state.editingDoctor.locations.find((userLocation) => {
+                                    return userLocation === location.id;
+                                  }) || this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
+                                }
+                              />
+                            </div>
+                          );
+                        })
+                      }
 
+                      <Divider />
+                      <Modal.Actions>
+                        <Button
+                          negative
+                          onClick={() => {
+                            this.setState({
+                              isPhysicianLocationsModalOpen: {
+                                ...this.state.isPhysicianLocationsModalOpen,
+                                [key]: false,
+                              },
+                              editingDoctor: undefined,
+                              newUserLocations: undefined,
+                            }, () => {
+                              this._fetchPhysicians();
+                            });
+                          }}
+                        >
+                          Cancel
+                        </Button>
 
+                        <Button
+                          positive
+                          labelPosition='right'
+                          icon='checkmark'
+                          loading={this.state.isLoading}
+                          content='Save'
+                          onClick={async () => {
+                            const doctorObject = this.state.editingDoctor || {};
+                            doctorObject.locations = this.state.newUserLocations || [];
 
+                            this.setState({
+                              isLoading: true,
+                            });
 
-                <Button
-                  size="mini"
-                  negative
-                  onClick={async () => {
-                    this.setState({ isLoading: true });
-                    await ApiController.deleteDoctor(doctor.id, Utils.restoreJwtToken());
-                    this._fetchPhysicians();
-                  }}
-                >
-                  Delete
-                </Button>
-              </div>
-            </List.Item>
-          ))
+                            const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
+
+                            this.setState({
+                              isLoading: false,
+                              isPhysicianLocationsModalOpen: {
+                                ...this.state.isPhysicianLocationsModalOpen,
+                                [key]: !result.success,
+                              },
+                              newUserLocations: undefined,
+                              editingDoctor: undefined,
+                            }, () => {
+                              this._fetchPhysicians();
+                            });
+                          }}
+                        />
+                      </Modal.Actions>
+                    </Modal.Content>
+                  </Modal>
+
+                  <Button
+                    size="mini"
+                    negative
+                    onClick={async () => {
+                      this.setState({ isLoading: true });
+                      await ApiController.deleteDoctor(doctor.id, Utils.restoreJwtToken());
+                      this._fetchPhysicians();
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </List.Item>
+            );
+          })
         }
       </List>
     );

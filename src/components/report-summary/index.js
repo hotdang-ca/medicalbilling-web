@@ -1,18 +1,20 @@
 import React from 'react';
 import moment from 'moment';
 import { Button } from 'semantic-ui-react';
+import './styles.css';
 
-export const ReportSummary = ({ from, to, report, onCloseClicked }) => {
+const DATE_FORMAT = "MMM D";
+
+export const ReportSummary = ({ from, to, report, location, onCloseClicked }) => {
   let grandTotal = 0;
 
   return (
     <div className="summary-wrapper">
     <h3>
-      <span>{ moment(from).format('MMM d') }</span>
+      <span>{ location }</span><br/>
+      <span>{ moment(from * 1000).format(DATE_FORMAT) }</span>
       <span> – </span>
-      <span>{ moment(to).format('MMM d') }</span>
-      <br />
-      Report Saved
+      <span>{ moment(to * 1000).format(DATE_FORMAT) }</span>
     </h3>
 
     <div>
@@ -27,11 +29,11 @@ export const ReportSummary = ({ from, to, report, onCloseClicked }) => {
 
           Object.keys(report[reportKey]).forEach((itemKey) => {
             doctorTotal += parseFloat(report[reportKey][itemKey]);
-            grandTotal += doctorTotal;
           });
+          grandTotal += doctorTotal;
 
           return (
-            <div className="doctor-summary-line">
+            <div key={doctorName} className="doctor-summary-line">
               <span>{ doctorName }</span>
               <span className="doctor-summary-line-amount">
                 { doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) }
@@ -44,7 +46,7 @@ export const ReportSummary = ({ from, to, report, onCloseClicked }) => {
         <span><strong>TOTAL:</strong></span>
         <span className="doctor-summary-line-amount">
           {
-            this.state.totalString.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+            grandTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
           }
         </span>
       </div>

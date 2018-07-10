@@ -1,0 +1,16 @@
+.report-items {
+}
+
+.report-item {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  margin: 8px 0;
+}
+
+.report-item:hover {
+  background-color: rgba(0,0,0,0.2);
+}
