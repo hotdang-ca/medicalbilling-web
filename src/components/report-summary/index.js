@@ -1,0 +1,57 @@
+import React from 'react';
+import moment from 'moment';
+import { Button } from 'semantic-ui-react';
+
+export const ReportSummary = ({ from, to, report, onCloseClicked }) => {
+  let grandTotal = 0;
+
+  return (
+    <div className="summary-wrapper">
+    <h3>
+      <span>{ moment(from).format('MMM d') }</span>
+      <span> – </span>
+      <span>{ moment(to).format('MMM d') }</span>
+      <br />
+      Report Saved
+    </h3>
+
+    <div>
+      {
+        Object.keys(report).map((reportKey) => {
+
+          const firstName = reportKey.split('_')[0];
+          const lastName = reportKey.split('_')[1];
+
+          const doctorName = `${firstName} ${lastName}`;
+          let doctorTotal = 0;
+
+          Object.keys(report[reportKey]).forEach((itemKey) => {
+            doctorTotal += parseFloat(report[reportKey][itemKey]);
+            grandTotal += doctorTotal;
+          });
+
+          return (
+            <div className="doctor-summary-line">
+              <span>{ doctorName }</span>
+              <span className="doctor-summary-line-amount">
+                { doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) }
+              </span>
+            </div>
+          )
+        })
+      }
+      <div className="doctor-summary-line">
+        <span><strong>TOTAL:</strong></span>
+        <span className="doctor-summary-line-amount">
+          {
+            this.state.totalString.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+          }
+        </span>
+      </div>
+      <div className="non-printable" style={{ marginTop: 32 }}>
+        <Button primary size="large" onClick={() => window.print()}>Print</Button><br />
+        <Button size="mini" onClick={onCloseClicked}>Close</Button>
+      </div>
+    </div>
+  </div>);
+}

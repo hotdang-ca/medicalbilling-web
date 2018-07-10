@@ -194,10 +194,15 @@ class DashboardScreenComponent extends React.Component {
                   <strong>Locations:</strong>
                   {
                     user.locations && user.locations.map((location) => {
-                      return this.state.locations.find((eachLocation) => {
+                      const foundLocation = this.state.locations.find((eachLocation) => {
                         return eachLocation.id === location;
-                      }).name
-                    }).join()
+                      });
+                      if (foundLocation) {
+                        return foundLocation.name;
+                      } else {
+                        return 'UNKNOWN';
+                      }
+                    }).join(', ')
                   }
                 </span>
               </List.Content>
@@ -482,10 +487,17 @@ class DashboardScreenComponent extends React.Component {
                   {
                     doctor.locations.map((location) => {
                       const { locations } = this.state;
-                      return locations.find((eachLocation) => {
+                      const foundLocation = locations.find((eachLocation) => {
                         return eachLocation.id === location;
-                      }).name;
-                    })
+                      });
+
+                      if (foundLocation) {
+                        return foundLocation.name;
+                      } else {
+                        console.log(`Doctor Location ${location} does not exist in full list of locations.`);
+                        return 'UNKNOWN';
+                      }
+                    }).join(', ')
                     // todo: when more than one location is set... how should this look?
                   }
                 </span>

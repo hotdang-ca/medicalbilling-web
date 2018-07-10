@@ -6,7 +6,7 @@ import moment from 'moment';
 import { withRouter } from 'react-router-dom';
 import { formatDate, parseDate } from 'react-day-picker/moment';
 
-import { ReportGenerator } from '../../components';
+import { ReportGenerator, ReportSummary } from '../../components';
 import './styles.css';
 import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
@@ -77,58 +77,14 @@ class NewReportScreenComponent extends React.Component {
   }
 
   _renderSubmittedReport = () => {
-    const { to, from, report, location } = this.state;
-    let grandTotal = 0;
-
+    const { to, from, report } = this.state;
     return (
-      <div className="summary-wrapper">
-        <h3>
-        <span>{ moment(from).format('MMM d') }</span>
-        <span> – </span>
-        <span>{ moment(to).format('MMM d') }</span>
-        <br />
-        Report Saved
-        </h3>
-
-        <div>
-          {
-            Object.keys(report).map((reportKey) => {
-
-              const firstName = reportKey.split('_')[0];
-              const lastName = reportKey.split('_')[1];
-
-              const doctorName = `Dr. ${firstName} ${lastName}`;
-              let doctorTotal = 0;
-
-              Object.keys(report[reportKey]).forEach((itemKey) => {
-                doctorTotal += parseFloat(report[reportKey][itemKey]);
-                grandTotal += doctorTotal;
-              });
-
-              return (
-                <div className="doctor-summary-line">
-                  <span>{ doctorName }</span>
-                  <span className="doctor-summary-line-amount">
-                    { doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) }
-                  </span>
-                </div>
-              )
-            })
-          }
-          <div className="doctor-summary-line">
-            <span><strong>TOTAL:</strong></span>
-            <span className="doctor-summary-line-amount">
-              {
-                this.state.totalString.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
-              }
-            </span>
-          </div>
-          <div className="non-printable" style={{ marginTop: 32 }}>
-            <Button primary size="large" onClick={() => window.print()}>Print</Button><br />
-            <Button size="mini" onClick={() => this.props.history.push('/dashboard')}>Close</Button>
-          </div>
-        </div>
-      </div>
+      <ReportSummary
+        from={from}
+        to={to}
+        report={report}
+        onCloseClicked={() => this.props.history.push('/dashboard')}
+      />
     );
   }
 
