@@ -4,7 +4,7 @@ import  moment from 'moment';
 
 import { ApiController } from '../../utils/api';
 import Utils from '../../utils';
-import { ReportSummary } from '../../components';
+import { ReportSummary, ReportDetails } from '../../components';
 
 import './style.css';
 
@@ -90,7 +90,7 @@ export class AdminReportsScreen extends React.Component {
       const location = locations.find((loc) => viewingReport.location === loc.id);
 
       return (
-        <ReportSummary
+        <ReportDetails
           from={viewingReport.from}
           to={viewingReport.to}
           report={viewingReport.report}
