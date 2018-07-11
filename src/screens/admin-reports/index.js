@@ -9,12 +9,19 @@ import { ReportSummary, ReportDetails } from '../../components';
 import './style.css';
 
 const DATE_FORMAT = "MMM D";
+
+const TASKS = {
+  ViewClinicReports: 'select-clinic-reports',
+  ViewDoctorReports: 'select-doctor-reports',
+};
+
 export class AdminReportsScreen extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
       reports: [],
       viewingReport: undefined,
+      currentTask: TASKS.ViewClinicReports,
     }
   }
 
@@ -71,7 +78,7 @@ export class AdminReportsScreen extends React.Component {
                   primary
                   onClick={() => this._updateViewingReport(report)}
                 >
-                  View
+                  Clinic Report
                 </Button>
               </div>
             </div>
@@ -82,8 +89,13 @@ export class AdminReportsScreen extends React.Component {
     );
   }
 
+  _renderDoctorReports = (reports) => {
+    console.log(reports);
+    return <div></div>
+  }
+
   render() {
-    const { reports, viewingReport } = this.state;
+    const { reports, viewingReport, currentTask } = this.state;
     const { locations } = this.props;
 
     if (viewingReport) {
@@ -99,12 +111,21 @@ export class AdminReportsScreen extends React.Component {
         />
       );
     } else {
-      return (
-        <div style={{ width: '100%' }}>
-          <h3>Admin REPORTZ</h3>
-          { this._renderReportTable(reports) }
-        </div>
-      );
+      if (currentTask === TASKS.ViewClinicReports) {
+        return (
+          <div style={{ width: '100%' }}>
+            <h3>Clinic Reports</h3>
+            { this._renderReportTable(reports) }
+          </div>
+        );
+      } else if (currentTask === TASKS.ViewDoctorReports) {
+        return (
+          <div style={{ width: '100%' }}>
+            <h3>Doctor Reports</h3>
+            { this._renderDoctorReports(reports) }
+          </div>
+        );
+      }
     }
   }
 }
