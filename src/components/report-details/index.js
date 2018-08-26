@@ -10,6 +10,11 @@ const DATE_FORMAT = "MMM D";
  * It's like the report summary, but with fancy interactions
  */
 export class ReportDetails extends React.Component {
+  _handleNewDoctorReport = () => {
+    const { from, to, report, location, onCloseClicked } = this.props;
+    console.log(this.props);
+  }
+
   render() {
     const { from, to, report, location, onCloseClicked } = this.props;
     let grandTotal = 0;
@@ -26,14 +31,15 @@ export class ReportDetails extends React.Component {
         <div>
           {
             Object.keys(report).map((reportKey) => {
-              const firstName = reportKey.split('_')[0];
-              const lastName = reportKey.split('_')[1];
+              const doctorName = report[reportKey].doctorName;
+              const doctorId = report[reportKey].doctorId;
 
-              const doctorName = `${firstName} ${lastName}`;
               let doctorTotal = 0;
 
               Object.keys(report[reportKey]).forEach((itemKey) => {
-                doctorTotal += parseFloat(report[reportKey][itemKey]);
+                if (itemKey !== 'doctorName' && itemKey !== 'doctorId') {
+                  doctorTotal += parseFloat(report[reportKey][itemKey]);
+                }
               });
               grandTotal += doctorTotal;
 
@@ -55,8 +61,8 @@ export class ReportDetails extends React.Component {
                   <Accordion.Content active>
                     {
                       Object.keys(report[reportKey]).map((lineItem) => {
-                        return (
-                          <div key={`${doctorName}_${lineItem}`} style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+                        return (lineItem !== 'doctorName' && lineItem !== 'doctorId') && (
+                          <div key={`${doctorId}_${lineItem}`} style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
                             <span><strong>{lineItem}</strong>:&nbsp;</span>
                             <span>${ parseFloat(report[reportKey][lineItem]).toFixed(2) }</span>
                           </div>
@@ -79,7 +85,14 @@ export class ReportDetails extends React.Component {
           <div className="non-printable" style={{ marginTop: 32 }}>
             <p><Button primary size="large" onClick={() => window.print()}>Print</Button></p>
             <p>
-              <Button primary size="large">Copy to Doctor Report</Button>
+              <Button
+                primary
+                size="large"
+                onClick={this._handleNewDoctorReport}
+              >
+                Copy to Doctor Report
+              </Button>
+
               <Button primary size="large">Copy to Clinic Payroll Report</Button>
             </p>
             <Button size="mini" onClick={onCloseClicked}>Close</Button>

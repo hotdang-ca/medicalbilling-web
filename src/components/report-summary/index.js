@@ -20,15 +20,14 @@ export const ReportSummary = ({ from, to, report, location, onCloseClicked }) =>
     <div>
       {
         Object.keys(report).map((reportKey) => {
+          const doctorName = report[reportKey].doctorName;
 
-          const firstName = reportKey.split('_')[0];
-          const lastName = reportKey.split('_')[1];
-
-          const doctorName = `${firstName} ${lastName}`;
           let doctorTotal = 0;
 
           Object.keys(report[reportKey]).forEach((itemKey) => {
-            doctorTotal += parseFloat(report[reportKey][itemKey]);
+            if (itemKey !== 'doctorName' && itemKey !== 'doctorId') {
+              doctorTotal += parseFloat(report[reportKey][itemKey]);
+            }
           });
           grandTotal += doctorTotal;
 
