@@ -1,0 +1,10 @@
+.summary-wrapper {
+  width: 100% !important;
+}
+
+@media print {
+  .summary-wrapper {
+    width: 50% !important;
+    background-color: #efefef;
+  }
+}
