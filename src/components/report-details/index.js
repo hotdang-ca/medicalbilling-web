@@ -26,7 +26,7 @@ export class ReportDetails extends React.Component {
   }
 
   _getDoctorReport = async () => {
-    /// this doesn't belong here
+    // this doesn't belong here
     const reports = await ApiController.listDoctorReports("5b82f874e4f76b24707679a3", Utils.restoreJwtToken());
   }
 
@@ -61,7 +61,7 @@ export class ReportDetails extends React.Component {
         total,
         clinicAmount: total * .75,
         doctorAmount: total * .25,
-      }
+      };
 
       const token = Utils.restoreJwtToken();
       const result = await ApiController.postDoctorReport(token, newDoctorReport);

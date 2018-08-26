@@ -26,10 +26,10 @@ export class AdminReportsScreen extends React.Component {
   }
 
   componentDidMount() {
-    this._fetchReports();
+    this._fetchClinicReports();
   }
 
-  _fetchReports = async () => {
+  _fetchClinicReports = async () => {
     const { reports } = await ApiController.listReports(Utils.restoreJwtToken());
     this.setState({
       reports,
@@ -56,7 +56,7 @@ export class AdminReportsScreen extends React.Component {
 
   _renderReportTable = (reports) => {
     if (reports.length === 0) {
-      return <div />
+      return <div>No Clinic Reports</div>
     }
 
     return (
@@ -90,33 +90,50 @@ export class AdminReportsScreen extends React.Component {
   }
 
   _renderDoctorReports = (reports) => {
-    console.log(reports);
-    return <div></div>
+    return <div>
+
+    </div>
+  }
+
+  _renderReportSelector = () => {
+    return (
+      <div>
+      <div>Select Report Type</div>
+      <div>
+        <Button primary onClick={() => this.setState({ viewingReport: false, currentTask: TASKS.ViewClinicReports })}>Clinic Reports</Button>
+        <Button primary onClick={() => this.setState({ viewingReport: false, currentTask: TASKS.ViewDoctorReports })}>Doctor Earnings Reports</Button>
+        <Button primary disabled={true} onClick={() => this.setState({ })}>Payroll Report</Button>
+      </div>
+      </div>
+    )
   }
 
   render() {
     const { reports, viewingReport, currentTask } = this.state;
     const { locations } = this.props;
-
     if (viewingReport) {
       const location = locations.find((loc) => viewingReport.location === loc.id);
 
       return (
-        <ReportDetails
-          from={viewingReport.from}
-          to={viewingReport.to}
-          report={viewingReport.report}
-          reportId={viewingReport.id}
-          copiedDoctorValues={viewingReport.copiedDoctorValues}
-          location={location}
-          onCloseClicked={() => this.setState({ viewingReport: undefined })}
-        />
+        <div>
+          { this._renderReportSelector() }
+          <ReportDetails
+            from={viewingReport.from}
+            to={viewingReport.to}
+            report={viewingReport.report}
+            reportId={viewingReport.id}
+            copiedDoctorValues={viewingReport.copiedDoctorValues}
+            location={location}
+            onCloseClicked={() => this.setState({ viewingReport: undefined })}
+          />
+        </div>
       );
     } else {
       if (currentTask === TASKS.ViewClinicReports) {
         return (
           <div style={{ width: '100%' }}>
             <h3>Clinic Reports</h3>
+            { this._renderReportSelector() }
             { this._renderReportTable(reports) }
           </div>
         );
@@ -124,6 +141,7 @@ export class AdminReportsScreen extends React.Component {
         return (
           <div style={{ width: '100%' }}>
             <h3>Doctor Reports</h3>
+            { this._renderReportSelector() }
             { this._renderDoctorReports(reports) }
           </div>
         );
