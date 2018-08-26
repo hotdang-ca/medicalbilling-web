@@ -51,8 +51,6 @@ export class ReportGenerator extends React.Component {
 
   _fetchData = async () => {
     const token = restoreJwtToken();
-    console.log('token', token);
-
     if (!token) {
       console.log('No token!');
       return;
@@ -60,7 +58,7 @@ export class ReportGenerator extends React.Component {
 
     const doctorResult = await ApiController.listDoctors(token);
 
-    if (!doctorResult || !doctorResult.doctors) {
+    if (!doctorResult || typeof doctorResult.doctors === 'undefined') {
       return;
     }
 
@@ -77,6 +75,12 @@ export class ReportGenerator extends React.Component {
     this.setState({
       doctorSearch: value,
     });
+  }
+
+  componentWillReceiveProps(nextProps) {
+    if (nextProps.location !== this.props.location) {
+      this._fetchData();
+    }
   }
 
   _calculatedWCBValues = (key) => {

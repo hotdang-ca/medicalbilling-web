@@ -1,25 +1,35 @@
 import React from 'react';
-import { Button } from 'semantic-ui-react';
+import { Button, Dropdown } from 'semantic-ui-react';
 import DayPickerInput from 'react-day-picker/DayPickerInput';
 import 'react-day-picker/lib/style.css';
 import moment from 'moment';
+import { withRouter } from 'react-router-dom';
 import { formatDate, parseDate } from 'react-day-picker/moment';
 
-import { ReportGenerator } from '../../components';
+import { ReportGenerator, ReportSummary } from '../../components';
 import './styles.css';
 import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
 
-export class NewReportScreen extends React.Component {
+class NewReportScreenComponent extends React.Component {
   constructor(props) {
     super(props);
 
     this.state = {
       from: undefined,
       to: undefined,
+      location: undefined,
       isReportSubmitted: false,
       isPostingReport: false,
     };
+  }
+
+  componentDidMount() {
+    if (this.props.user && !this.state.location) {
+      this.setState({
+        location: this.props.user.locations[0],
+      });
+    }
   }
 
   _handleDayClick = (e) => {
@@ -68,68 +78,33 @@ export class NewReportScreen extends React.Component {
 
   _renderSubmittedReport = () => {
     const { to, from, report } = this.state;
-    console.log('report', report);
-    let grandTotal = 0;
-
     return (
-      <div className="summary-wrapper">
-        <h3>
-        <span>{ moment(from).format('MMM d') }</span>
-        <span> – </span>
-        <span>{ moment(to).format('MMM d') }</span>
-        <br />
-        Report Saved
-        </h3>
-
-        <div>
-          {
-            Object.keys(report).map((reportKey) => {
-              console.log('report key', reportKey);
-
-              const firstName = reportKey.split('_')[0];
-              const lastName = reportKey.split('_')[1];
-
-              const doctorName = `Dr. ${firstName} ${lastName}`;
-              let doctorTotal = 0;
-
-              Object.keys(report[reportKey]).forEach((itemKey) => {
-                doctorTotal += parseFloat(report[reportKey][itemKey]);
-                grandTotal += doctorTotal;
-              });
-
-              return (
-                <div className="doctor-summary-line">
-                  <span>{ doctorName }</span>
-                  <span className="doctor-summary-line-amount">
-                    { doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) }
-                  </span>
-                </div>
-              )
-            })
-          }
-          <div className="doctor-summary-line">
-            <span><strong>TOTAL:</strong></span>
-            <span className="doctor-summary-line-amount">
-              {
-                this.state.totalString.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
-              }
-            </span>
-          </div>
-        </div>
-      </div>
+      <ReportSummary
+        from={from}
+        to={to}
+        report={report}
+        onCloseClicked={() => this.props.history.push('/dashboard')}
+      />
     );
   }
 
-  _locationName = (locationId) => {
-    const location = this.props.locations && this.props.locations.filter((location) => {
-      return location.id === locationId
+  _renderLocationPicker = (locations) => {
+    const options = locations.map((location) => {
+      const locationObject = this.props.locations && this.props.locations.filter((loc) => {
+        return loc.id === location;
+      })[0];
+
+      return { text: locationObject.name, value: locationObject.id }
     });
 
-    if (location && location.length === 1) {
-      return location[0].name;
-    } else {
-      return null;
-    }
+    return (
+      <Dropdown
+        inline
+        options={options}
+        defaultValue={options[0].value}
+        onChange={(e, { value }) => this.setState({ location: value })}
+      />
+    );
   }
 
   render() {
@@ -191,7 +166,7 @@ export class NewReportScreen extends React.Component {
           <div>
             <h4>
             {
-              this._locationName(this.props.user.location)
+              this._renderLocationPicker(this.props.user.locations)
             }
             </h4>
             <Button
@@ -213,14 +188,13 @@ export class NewReportScreen extends React.Component {
                 const reportPayload = {
                   from: moment(from).unix(),
                   to: moment(to).unix(),
-                  location: this.props.user.location,
+                  location: this.state.location,
                   user: this.props.user.username,
                   report,
                 };
 
                 const result = await ApiController.postReport(Utils.restoreJwtToken(), reportPayload);
-                console.log('result', result);
-                debugger;
+
                 this.setState({
                   isReportSubmitted: true,
                 });
@@ -232,7 +206,7 @@ export class NewReportScreen extends React.Component {
         </div>
         <div style={{ paddingTop: 64, height: '100%', width: '100%', border: '0px solid #f00' }}>
           <ReportGenerator
-            location={this.props.user.location}
+            location={this.state.location}
             onChange={(report) => {
               this.setState({
                 report,
@@ -246,3 +220,5 @@ export class NewReportScreen extends React.Component {
     );
   }
 }
+
+export const NewReportScreen = withRouter(NewReportScreenComponent);

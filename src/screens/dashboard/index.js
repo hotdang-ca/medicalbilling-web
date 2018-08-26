@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Form, Input, Image, Dropdown, Button, Message, List } from 'semantic-ui-react';
+import { Modal, Divider, Form, Input, Image, Dropdown, Button, Message, List, Checkbox } from 'semantic-ui-react';
 
 import './styles.css';
 import { DateTime } from '../../components';
@@ -9,6 +9,7 @@ import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
 
 import { NewReportScreen, AdminReportsScreen } from '../../screens';
+import { POINT_CONVERSION_COMPRESSED } from 'constants';
 
 class DashboardScreenComponent extends React.Component {
   constructor(props) {
@@ -19,6 +20,9 @@ class DashboardScreenComponent extends React.Component {
       isLoading: false,
       locations: [],
 
+      isLocationsModalOpen: {},
+      isPhysicianLocationsModalOpen: {},
+      newUserLocations: undefined,
       newUsername: undefined,
       newUserPassword: undefined,
       newUserFirstName: undefined,
@@ -180,29 +184,155 @@ class DashboardScreenComponent extends React.Component {
         {
           users && users.map((user) => (
             <List.Item
-              style={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+              style={{ border: '1px solid #efefef', padding: 8, margin: 8, display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
               key={user.username}
             >
               <List.Content style={{ width: '100%' }}>
                 <List.Header>{ user.firstName } { user.lastName }</List.Header>
                 <span>
                   <strong>Username:</strong> {user.username },&nbsp;
-                  <strong>Role:</strong> { user.role === 'admin' ? 'Administrator' : 'Staff' },&nbsp;
-                  <strong>Location:</strong>
+                  <strong>Role:</strong> { user.role === 'admin' ? 'Administrator' : 'Staff' }
+                  <br/>
+                  <strong>Locations:</strong>
                   {
-                    this.state.locations.find((eachLocation) => {
-                      return eachLocation.id === user.location;
-                    }).name
+                    user.locations && user.locations.map((location) => {
+                      const foundLocation = this.state.locations.find((eachLocation) => {
+                        return eachLocation.id === location;
+                      });
+                      if (foundLocation) {
+                        return foundLocation.name;
+                      } else {
+                        return 'UNKNOWN';
+                      }
+                    }).join(', ')
                   }
                 </span>
               </List.Content>
               <div style={{ width: '50%', textAlign: 'right' }}>
-                <Button
+                <Modal
+                  onClose={() => {
+                    this.setState({
+                      isLocationsModalOpen: {
+                        ...this.state.isLocationsModalOpen,
+                        [user.username]: false,
+                      },
+                      newUserLocations: undefined,
+                    }, () => {
+                      this._fetchUsers();
+                    });
+                  }}
+                  open={this.state.isLocationsModalOpen[user.username]}
+                  trigger={
+                    <Button
+                      color="olive"
+                      size="mini"
+                      onClick={() => this.setState({
+                        isLocationsModalOpen: {
+                          ...this.state.isLocationsModalOpen,
+                          [user.username]: true,
+                        }, editingUser: user })}
+                    >
+                      Locations
+                    </Button>
+                  }
+                >
+                  <Modal.Header>Manage Locations for {this.state.editingUser && this.state.editingUser.firstName} {this.state.editingUser && this.state.editingUser.lastName}</Modal.Header>
+                  <Modal.Content>
+                    <h3>Locations</h3>
+
+                    {
+                      this.state.locations.map((location) => {
+                        return (
+                          <div key={location.name}>
+                            <Checkbox
+                              label={location.name}
+                              onChange={(e, { checked} ) => {
+                                let newUserLocations;
+
+                                if (typeof this.state.newUserLocations === 'undefined') {
+                                  newUserLocations = this.state.editingUser && this.state.editingUser.locations || [];
+                                } else {
+                                  newUserLocations = this.state.newUserLocations;
+                                }
+
+                                if (checked) {
+                                  newUserLocations.push(location.id);
+                                } else {
+                                  newUserLocations = newUserLocations.filter(element => element !== location.id);
+                                }
+
+                                this.setState({
+                                  newUserLocations,
+                                });
+                              }}
+                              defaultChecked={
+                                this.state.editingUser && this.state.editingUser.locations.find((userLocation) => {
+                                  return userLocation === location.id;
+                                }) || this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
+                              }
+                            />
+                          </div>
+                        );
+                      })
+                    }
+
+                    <Divider />
+                    <Modal.Actions>
+                      <Button
+                        negative
+                        onClick={() => {
+                          this.setState({
+                            isLocationsModalOpen: {
+                              ...this.state.isLocationsModalOpen,
+                              [user.username]: false,
+                            },
+                            newUserLocations: undefined,
+                        }, () => {
+                          this._fetchUsers();
+                        });
+                      }}
+                      >
+                        Cancel
+                      </Button>
+
+                      <Button
+                        positive
+                        labelPosition='right'
+                        icon='checkmark'
+                        loading={this.state.isLoading}
+                        content='Save'
+                        onClick={async () => {
+                          const userObject = this.state.editingUser || {};
+                          userObject.locations = this.state.newUserLocations || [];
+                          this.setState({
+                            isLoading: true,
+                          });
+
+                          const result = await ApiController.updateUser(Utils.restoreJwtToken(), userObject);
+
+                          this.setState({
+                            isLoading: false,
+                            isLocationsModalOpen: {
+                              ...this.state.isLocationsModalOpen,
+                              [user.username]: !result.success,
+                            },
+                            newUserLocations: undefined,
+                            editingUser: undefined,
+                          }, () => {
+                            this._fetchUsers();
+                          });
+                        }}
+                      />
+                    </Modal.Actions>
+                  </Modal.Content>
+                </Modal>
+
+                {/* <Button
                   color="olive"
                   size="mini"
                 >
                   Change<br/>Password
-                </Button>
+                </Button> */}
                 <Button
                   size="mini"
                   negative
@@ -360,47 +490,174 @@ class DashboardScreenComponent extends React.Component {
         style={{ paddingLeft: 16, paddingRight: 16, border: '0px solid #000', maxHeight: '70vh', overflowY: 'scroll', }}
       >
         {
-          doctors && doctors.map((doctor) => (
-            <List.Item
-              style={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
-              key={doctor.username}
-            >
-              <List.Content style={{ width: '100%' }}>
-                <List.Header>{ doctor.firstName } { doctor.lastName }</List.Header>
-                <span>
-                  <strong>Location: </strong>
-                  {
-                    doctor.locations.map((location) => {
-                      const { locations } = this.state;
-                      return locations.find((eachLocation) => {
-                        return eachLocation.id === location;
-                      }).name;
-                    })
-                    // todo: when more than one location is set... how should this look?
-                  }
-                </span>
-              </List.Content>
-              <div style={{ width: '50%', textAlign: 'right' }}>
-                <Button
-                  color="olive"
-                  size="mini"
-                >
-                  Manage<br/>Locations
-                </Button>
-                <Button
-                  size="mini"
-                  negative
-                  onClick={async () => {
-                    this.setState({ isLoading: true });
-                    await ApiController.deleteDoctor(doctor.id, Utils.restoreJwtToken());
-                    this._fetchPhysicians();
-                  }}
-                >
-                  Delete
-                </Button>
-              </div>
-            </List.Item>
-          ))
+          doctors && doctors.map((doctor) => {
+            const key = `${doctor.firstName}_${doctor.lastName}`;
+
+            return (
+              <List.Item
+                style={{ border: '1px solid #efefef', padding: 8, margin: 8, display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+                key={key}
+              >
+                <List.Content style={{ width: '100%' }}>
+                  <List.Header>{ doctor.firstName } { doctor.lastName }</List.Header>
+                  <span>
+                    <strong>Location: </strong>
+                    {
+                      doctor.locations.map((location) => {
+                        const { locations } = this.state;
+                        const foundLocation = locations.find((eachLocation) => {
+                          return eachLocation.id === location;
+                        });
+
+                        if (foundLocation) {
+                          return foundLocation.name;
+                        } else {
+                          console.log(`Doctor Location ${location} does not exist in full list of locations.`);
+                          return 'UNKNOWN';
+                        }
+                      }).join(', ')
+                      // todo: when more than one location is set... how should this look?
+                    }
+                  </span>
+                </List.Content>
+                <div style={{ width: '50%', textAlign: 'right' }}>
+                  <Modal
+                    onClose={() => {
+                      this.setState({
+                        isPhysicianLocationsModalOpen: false,
+                        editingDoctor: undefined,
+                        newUserLocations: undefined,
+                      }, () => {
+                        this._fetchPhysicians();
+                      });
+                    }}
+                    open={this.state.isPhysicianLocationsModalOpen[key]}
+                    trigger={
+                      <Button
+                        color="olive"
+                        size="mini"
+                        onClick={() => {
+                          this.setState({
+                            isPhysicianLocationsModalOpen: {
+                              ...this.state.isPhysicianLocationsModalOpen,
+                              [key]: true,
+                            },
+                            editingDoctor: doctor
+                          });
+                        }}
+                      >
+                        Locations
+                      </Button>
+                    }
+                  >
+                    <Modal.Header>Manage Locations for {this.state.editingDoctor && this.state.editingDoctor.firstName} {this.state.editingDoctor && this.state.editingDoctor.lastName}</Modal.Header>
+                    <Modal.Content>
+                      <h3>Locations</h3>
+
+                      {
+                        this.state.locations.map((location) => {
+                          return (
+                            <div key={location.name}>
+                              <Checkbox
+                                label={location.name}
+                                onChange={(e, { checked} ) => {
+                                  let newUserLocations;
+
+                                  if (typeof this.state.newUserLocations === 'undefined') {
+                                    newUserLocations = this.state.editingDoctor && this.state.editingDoctor.locations || [];
+                                  } else {
+                                    newUserLocations = this.state.newUserLocations;
+                                  }
+
+                                  if (checked) {
+                                    newUserLocations.push(location.id);
+                                  } else {
+                                    newUserLocations = newUserLocations.filter(element => element !== location.id);
+                                  }
+
+                                  this.setState({
+                                    newUserLocations,
+                                  });
+                                }}
+                                defaultChecked={
+                                  this.state.editingDoctor && this.state.editingDoctor.locations.find((userLocation) => {
+                                    return userLocation === location.id;
+                                  }) || this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
+                                }
+                              />
+                            </div>
+                          );
+                        })
+                      }
+
+                      <Divider />
+                      <Modal.Actions>
+                        <Button
+                          negative
+                          onClick={() => {
+                            this.setState({
+                              isPhysicianLocationsModalOpen: {
+                                ...this.state.isPhysicianLocationsModalOpen,
+                                [key]: false,
+                              },
+                              editingDoctor: undefined,
+                              newUserLocations: undefined,
+                            }, () => {
+                              this._fetchPhysicians();
+                            });
+                          }}
+                        >
+                          Cancel
+                        </Button>
+
+                        <Button
+                          positive
+                          labelPosition='right'
+                          icon='checkmark'
+                          loading={this.state.isLoading}
+                          content='Save'
+                          onClick={async () => {
+                            const doctorObject = this.state.editingDoctor || {};
+                            doctorObject.locations = this.state.newUserLocations || [];
+
+                            this.setState({
+                              isLoading: true,
+                            });
+
+                            const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
+
+                            this.setState({
+                              isLoading: false,
+                              isPhysicianLocationsModalOpen: {
+                                ...this.state.isPhysicianLocationsModalOpen,
+                                [key]: !result.success,
+                              },
+                              newUserLocations: undefined,
+                              editingDoctor: undefined,
+                            }, () => {
+                              this._fetchPhysicians();
+                            });
+                          }}
+                        />
+                      </Modal.Actions>
+                    </Modal.Content>
+                  </Modal>
+
+                  <Button
+                    size="mini"
+                    negative
+                    onClick={async () => {
+                      this.setState({ isLoading: true });
+                      await ApiController.deleteDoctor(doctor.id, Utils.restoreJwtToken());
+                      this._fetchPhysicians();
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </List.Item>
+            );
+          })
         }
       </List>
     );
@@ -452,7 +709,7 @@ class DashboardScreenComponent extends React.Component {
       {
         locations && locations.map((location) => (
           <List.Item
-            style={{ display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
+            style={{ border: '1px solid #efefef', padding: 8, margin: 8, display: 'flex', flexDirection: 'row', width: '100%', alignItems: 'flex-end', justifyContent: 'space-between' }}
             key={location.id}
           >
             <List.Content style={{ width: '100%' }}>
