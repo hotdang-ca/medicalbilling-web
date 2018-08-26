@@ -10,17 +10,6 @@ const DATE_FORMAT = "MMM D";
  * It's like the report summary, but with fancy interactions
  */
 export class ReportDetails extends React.Component {
-  _renderAccordionForReportElement = (reportElement) => {
-    const panelArray = [];
-
-    console.log('Report Element', reportElement);
-    Object.keys(reportElement).forEach((elem) => {
-      panelArray.push({
-      });
-    });
-    return panelArray;
-  }
-
   render() {
     const { from, to, report, location, onCloseClicked } = this.props;
     let grandTotal = 0;
@@ -29,9 +18,9 @@ export class ReportDetails extends React.Component {
       <div className="summary-wrapper">
         <h3>
           <span>{ location }</span><br/>
-          <span>{ moment(from * 1000).format(DATE_FORMAT) }</span>
+          <span>{ moment.unix(from).format(DATE_FORMAT) }</span>
           <span> – </span>
-          <span>{ moment(to * 1000).format(DATE_FORMAT) }</span>
+          <span>{ moment.unix(to).format(DATE_FORMAT) }</span>
         </h3>
 
         <div>
@@ -47,8 +36,6 @@ export class ReportDetails extends React.Component {
                 doctorTotal += parseFloat(report[reportKey][itemKey]);
               });
               grandTotal += doctorTotal;
-
-              const panels = this._renderAccordionForReportElement(doctorName, report[reportKey]);
 
               return (
                 <Accordion
@@ -68,9 +55,6 @@ export class ReportDetails extends React.Component {
                   <Accordion.Content active>
                     {
                       Object.keys(report[reportKey]).map((lineItem) => {
-                        const thisItem = report[reportKey];
-                        console.log('This Item', lineItem);
-
                         return (
                           <div key={`${doctorName}_${lineItem}`} style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
                             <span><strong>{lineItem}</strong>:&nbsp;</span>
@@ -93,7 +77,11 @@ export class ReportDetails extends React.Component {
             </span>
           </div>
           <div className="non-printable" style={{ marginTop: 32 }}>
-            <Button primary size="large" onClick={() => window.print()}>Print</Button><br />
+            <p><Button primary size="large" onClick={() => window.print()}>Print</Button></p>
+            <p>
+              <Button primary size="large">Copy to Doctor Report</Button>
+              <Button primary size="large">Copy to Clinic Payroll Report</Button>
+            </p>
             <Button size="mini" onClick={onCloseClicked}>Close</Button>
           </div>
         </div>

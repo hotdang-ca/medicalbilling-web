@@ -4,7 +4,7 @@ import  moment from 'moment';
 
 import { ApiController } from '../../utils/api';
 import Utils from '../../utils';
-import { ReportSummary, ReportDetails } from '../../components';
+import { ReportDetails } from '../../components';
 
 import './style.css';
 

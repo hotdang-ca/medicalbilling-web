@@ -79,6 +79,7 @@ export class ReportGenerator extends React.Component {
 
   componentWillReceiveProps(nextProps) {
     if (nextProps.location !== this.props.location) {
+      this.values = {};
       this._fetchData();
     }
   }
@@ -93,7 +94,7 @@ export class ReportGenerator extends React.Component {
     let wcbTotal = 0;
     wcbTotal += doctorTotals.wcbCheque ? parseFloat(doctorTotals.wcbCheque) : 0;
     wcbTotal += doctorTotals.wcbDirect ? parseFloat(doctorTotals.wcbDirect) : 0;
-    return wcbTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });;
+    return wcbTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
   _calculatedMHSCValues = (key) => {
@@ -431,8 +432,6 @@ export class ReportGenerator extends React.Component {
   }
 
   render() {
-    const { doctors } = this.state;
-
     return (
       <div
         className="report-generator"

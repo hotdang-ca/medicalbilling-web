@@ -237,7 +237,7 @@ export const ApiController = {
       return [];
     });
   },
-  addDoctor: (firstName, lastName, location, token) => {
+  addDoctor: (firstName, lastName, location, percentage, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/`;
 
     const options = {
@@ -252,6 +252,7 @@ export const ApiController = {
         firstName,
         lastName,
         location,
+        percentage,
       }),
     };
 

@@ -78,10 +78,14 @@ class NewReportScreenComponent extends React.Component {
 
   _renderSubmittedReport = () => {
     const { to, from, report } = this.state;
+
+    const fromTimestamp = moment(from).unix();
+    const toTimestamp = moment(to).unix();
+    debugger;
     return (
       <ReportSummary
-        from={from}
-        to={to}
+        from={fromTimestamp}
+        to={toTimestamp}
         report={report}
         onCloseClicked={() => this.props.history.push('/dashboard')}
       />
@@ -184,7 +188,7 @@ class NewReportScreenComponent extends React.Component {
                   isPostingReport: true,
                 });
 
-                const { from, to, report, location } = this.state;
+                const { from, to, report } = this.state;
                 const reportPayload = {
                   from: moment(from).unix(),
                   to: moment(to).unix(),
@@ -193,7 +197,7 @@ class NewReportScreenComponent extends React.Component {
                   report,
                 };
 
-                const result = await ApiController.postReport(Utils.restoreJwtToken(), reportPayload);
+                await ApiController.postReport(Utils.restoreJwtToken(), reportPayload);
 
                 this.setState({
                   isReportSubmitted: true,
