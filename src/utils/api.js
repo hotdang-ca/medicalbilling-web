@@ -309,6 +309,28 @@ export const ApiController = {
       return undefined;
     });
   },
+  postDoctorReport: (token, newDoctorReport) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/reports`;
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(newDoctorReport),
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return [];
+    });
+  },
 
   postReport: (token, report) => {
     const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/`;

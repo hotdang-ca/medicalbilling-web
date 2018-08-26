@@ -2,6 +2,10 @@ import React from 'react';
 
 import moment from 'moment';
 import { Accordion, Button } from 'semantic-ui-react';
+
+import Utils from '../../utils';
+import { ApiController } from '../../utils/api';
+
 import './styles.css';
 
 const DATE_FORMAT = "MMM D";
@@ -10,9 +14,59 @@ const DATE_FORMAT = "MMM D";
  * It's like the report summary, but with fancy interactions
  */
 export class ReportDetails extends React.Component {
-  _handleNewDoctorReport = () => {
+  constructor(props) {
+    super(props);
+
+    this.state = {
+      doctorReportLoading: false,
+      doctorButtonString: 'Copy to Doctor Report',
+    };
+  }
+
+  _handleNewDoctorReport = async () => {
+    this.setState({
+      doctorReportLoading: true,
+    });
+
     const { from, to, report, location, onCloseClicked } = this.props;
-    console.log(this.props);
+
+    let reportsGenerated = 0;
+
+    Object.keys(report).forEach(async (doctorKey) => {
+      const thisReport = report[doctorKey];
+      let total = 0;
+      let lineItems = [];
+
+      Object.keys(thisReport).forEach((reportKey) => {
+        if (reportKey !== 'doctorName' && reportKey !== 'doctorId') {
+          total += parseFloat(thisReport[reportKey]);
+          lineItems.push({
+            [reportKey]: thisReport[reportKey]
+          });
+        }
+      });
+
+      const newDoctorReport = {
+        doctor: thisReport.doctorId,
+        clinic: location.id,
+        reportDate: to,
+        lineItems,
+        total,
+        clinicAmount: total * .75,
+        doctorAmount: total * .25,
+      }
+
+      const token = Utils.restoreJwtToken();
+      const result = await ApiController.postDoctorReport(token, newDoctorReport);
+      console.log('exported a report');
+
+      reportsGenerated += 1;
+
+      this.setState({
+        doctorReportLoading: reportsGenerated < Object.keys(report).length,
+        doctorButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : null } exported!`
+      });
+    });
   }
 
   render() {
@@ -22,7 +76,7 @@ export class ReportDetails extends React.Component {
     return (
       <div className="summary-wrapper">
         <h3>
-          <span>{ location }</span><br/>
+          <span>{ location.name }</span><br/>
           <span>{ moment.unix(from).format(DATE_FORMAT) }</span>
           <span> – </span>
           <span>{ moment.unix(to).format(DATE_FORMAT) }</span>
@@ -87,10 +141,11 @@ export class ReportDetails extends React.Component {
             <p>
               <Button
                 primary
+                loading={this.state.doctorReportLoading}
                 size="large"
                 onClick={this._handleNewDoctorReport}
               >
-                Copy to Doctor Report
+                { this.state.doctorButtonString }
               </Button>
 
               <Button primary size="large">Copy to Clinic Payroll Report</Button>
