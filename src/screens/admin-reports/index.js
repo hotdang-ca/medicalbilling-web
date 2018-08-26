@@ -106,6 +106,8 @@ export class AdminReportsScreen extends React.Component {
           from={viewingReport.from}
           to={viewingReport.to}
           report={viewingReport.report}
+          reportId={viewingReport.id}
+          copiedDoctorValues={viewingReport.copiedDoctorValues}
           location={location}
           onCloseClicked={() => this.setState({ viewingReport: undefined })}
         />

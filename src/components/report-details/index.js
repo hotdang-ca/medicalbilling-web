@@ -19,15 +19,15 @@ export class ReportDetails extends React.Component {
 
     this.state = {
       doctorReportLoading: false,
-      doctorButtonString: 'Copy to Doctor Report',
+      doctorButtonString: props.copiedDoctorValues ? 'Already copied to Doctor Report' : 'Copy to Doctor Report',
     };
 
     this._getDoctorReport();
   }
 
   _getDoctorReport = async () => {
+    /// this doesn't belong here
     const reports = await ApiController.listDoctorReports("5b82f874e4f76b24707679a3", Utils.restoreJwtToken());
-    console.log(reports);
   }
 
   _handleNewDoctorReport = async () => {
@@ -35,7 +35,7 @@ export class ReportDetails extends React.Component {
       doctorReportLoading: true,
     });
 
-    const { from, to, report, location, onCloseClicked } = this.props;
+    const { from, to, report, location, onCloseClicked, reportId } = this.props;
 
     let reportsGenerated = 0;
 
@@ -65,14 +65,16 @@ export class ReportDetails extends React.Component {
 
       const token = Utils.restoreJwtToken();
       const result = await ApiController.postDoctorReport(token, newDoctorReport);
-      console.log('exported a report');
-
       reportsGenerated += 1;
 
-      this.setState({
-        doctorReportLoading: reportsGenerated < Object.keys(report).length,
-        doctorButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : null } exported!`
-      });
+      if (reportsGenerated === Object.keys(report).length) {
+        const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
+
+        this.setState({
+          doctorReportLoading: false,
+          doctorButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : null } exported!`
+        });
+      }
     });
   }
 
@@ -148,6 +150,7 @@ export class ReportDetails extends React.Component {
             <p>
               <Button
                 primary
+                disabled={this.props.copiedDoctorValues}
                 loading={this.state.doctorReportLoading}
                 size="large"
                 onClick={this._handleNewDoctorReport}

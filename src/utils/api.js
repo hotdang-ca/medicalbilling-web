@@ -329,6 +329,30 @@ export const ApiController = {
       return [];
     });
   },
+  updateDoctorReport: (id, token, updateObject) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${updateObject.id}/report`;
+
+    const options = {
+      method: 'PATCH',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(updateObject),
+    };
+
+    return fetch(URL, options)
+    .then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log(err);
+      return undefined;
+    });
+  },
 
   postDoctorReport: (token, newDoctorReport) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/reports`;
@@ -395,5 +419,30 @@ export const ApiController = {
     }).catch((apiError) => {
       return { error: apiError };
     });
-  }
+  },
+
+  updateReport: (id, token, updatedObject) => {
+    const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/${id}`;
+
+    const options = {
+      method: 'PATCH',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(updatedObject),
+    };
+
+    return fetch(URL, options)
+    .then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log(err);
+      return undefined;
+    });
+  },
 }
