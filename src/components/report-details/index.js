@@ -21,6 +21,13 @@ export class ReportDetails extends React.Component {
       doctorReportLoading: false,
       doctorButtonString: 'Copy to Doctor Report',
     };
+
+    this._getDoctorReport();
+  }
+
+  _getDoctorReport = async () => {
+    const reports = await ApiController.listDoctorReports("5b82f874e4f76b24707679a3", Utils.restoreJwtToken());
+    console.log(reports);
   }
 
   _handleNewDoctorReport = async () => {
