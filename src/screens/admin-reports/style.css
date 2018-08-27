@@ -14,3 +14,32 @@
 .report-item:hover {
   background-color: rgba(0,0,0,0.2);
 }
+
+.line-items {
+  width: 100%;
+}
+
+.line-item {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.line-item-caption {
+  font-weight: bold;
+  width: 25%;
+}
+
+.line-item-content {
+  width: 50%;
+}
+
+.doctor-historical-report-entries {
+  display: flex;
+}
+
+.doctor-historical-report-entries > div {
+  margin: 16px;
+  width: 200px;
+  min-width: 200px;
+}

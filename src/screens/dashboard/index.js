@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Modal, Divider, Form, Input, Image, Dropdown, Button, Message, List, Checkbox } from 'semantic-ui-react';
+import { Modal, Divider, Form, Input, Dropdown, Button, Message, List, Checkbox } from 'semantic-ui-react';
 
 import './styles.css';
 import { DateTime } from '../../components';
@@ -9,7 +9,6 @@ import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
 
 import { NewReportScreen, AdminReportsScreen } from '../../screens';
-import { POINT_CONVERSION_COMPRESSED } from 'constants';
 
 class DashboardScreenComponent extends React.Component {
   constructor(props) {
@@ -65,7 +64,7 @@ class DashboardScreenComponent extends React.Component {
       this.newFirstnameInput.inputRef.value = '';
       this.newLastnameInput.inputRef.value = '';
     } else {
-      errorMessage = newUser && newUser.message || 'Something went wrong.';
+      errorMessage = newUser ? newUser.message : 'Something went wrong.';
     }
 
     this.setState({
@@ -241,7 +240,7 @@ class DashboardScreenComponent extends React.Component {
                     <h3>Locations</h3>
 
                     {
-                      this.state.locations.map((location) => {
+                      this.state.locations && this.state.locations.map((location) => {
                         return (
                           <div key={location.name}>
                             <Checkbox
@@ -250,7 +249,7 @@ class DashboardScreenComponent extends React.Component {
                                 let newUserLocations;
 
                                 if (typeof this.state.newUserLocations === 'undefined') {
-                                  newUserLocations = this.state.editingUser && this.state.editingUser.locations || [];
+                                  newUserLocations = this.state.editingUser ? this.state.editingUser.locations : [];
                                 } else {
                                   newUserLocations = this.state.newUserLocations;
                                 }
@@ -266,9 +265,11 @@ class DashboardScreenComponent extends React.Component {
                                 });
                               }}
                               defaultChecked={
-                                this.state.editingUser && this.state.editingUser.locations.find((userLocation) => {
+                                this.state.editingUser
+                                  ? this.state.editingUser.locations.find((userLocation) => {
                                   return userLocation === location.id;
-                                }) || this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
+                                })
+                                  : this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
                               }
                             />
                           </div>
@@ -371,7 +372,7 @@ class DashboardScreenComponent extends React.Component {
       successMessage = `Successfully created ${newClinic.clinic.name}`;
       this.newClinicNameInput.inputRef.value = '';
     } else {
-      errorMessage = newClinic && newClinic.message || 'Something went wrong.';
+      errorMessage = newClinic ? newClinic.message : 'Something went wrong.';
     }
 
     this.setState({
@@ -384,7 +385,7 @@ class DashboardScreenComponent extends React.Component {
   }
 
   _onNewPhysicianClicked = async () => {
-    const { newPhysicianFirstName, newPhysicianLastName, newPhysicianLocation } = this.state;
+    const { newPhysicianFirstName, newPhysicianLastName, newPhysicianLocation, newPhysicianPercentage } = this.state;
 
     this.setState({
       errorMessage: undefined,
@@ -395,19 +396,20 @@ class DashboardScreenComponent extends React.Component {
       newPhysicianFirstName,
       newPhysicianLastName,
       newPhysicianLocation,
+      newPhysicianPercentage,
       Utils.restoreJwtToken(),
     );
 
     let errorMessage = undefined;
     let successMessage = undefined;
     if (newPhysician && newPhysician.success) {
-      successMessage = `Successfully created Dr. ${newPhysician.doctor.firstName ? newPhysician.doctor.firstName : ''} ${newPhysician.doctor.lastName}`;
+      successMessage = `Successfully created ${newPhysician.doctor.firstName ? newPhysician.doctor.firstName : ''} ${newPhysician.doctor.lastName}`;
 
       this.newDoctorFirstnameInput.inputRef.value = '';
       this.newDoctorLastnameInput.inputRef.value = '';
-
+      this.newDoctorPercentage.inputRef.value = '';
     } else {
-      errorMessage = newPhysician && newPhysician.message || 'Something went wrong.';
+      errorMessage = newPhysician ? newPhysician.message : 'Something went wrong.';
     }
 
     this.setState({
@@ -418,6 +420,7 @@ class DashboardScreenComponent extends React.Component {
       newPhysicianFirstName: successMessage ? undefined : newPhysicianFirstName,
       newPhysicianLastName: successMessage ? undefined : newPhysicianLastName,
       newPhysicianLocation: successMessage ? undefined : newPhysicianLocation,
+      newPhysicianPercentage: successMessage ? undefined : newPhysicianPercentage,
     });
   }
 
@@ -464,7 +467,15 @@ class DashboardScreenComponent extends React.Component {
                 });
               })
             }
+          /><br/>
+
+          <Input
+            fluid
+            ref={(elem) => this.newDoctorPercentage = elem }
+            placeholder="% Commission"
+            onChange={(e, v) => this.setState({ newPhysicianPercentage: v.value })}
           />
+
         </Form>
         <br />
         <Button
@@ -477,7 +488,7 @@ class DashboardScreenComponent extends React.Component {
             && this.state.newPhysicianLocation
           )}
         >
-          Add Physician Dr. {this.state.newPhysicianFirstName}&nbsp;{this.state.newPhysicianLastName}
+          Add Physician {this.state.newPhysicianFirstName}&nbsp;{this.state.newPhysicianLastName}
         </Button>
       </div>
     )
@@ -564,7 +575,7 @@ class DashboardScreenComponent extends React.Component {
                                   let newUserLocations;
 
                                   if (typeof this.state.newUserLocations === 'undefined') {
-                                    newUserLocations = this.state.editingDoctor && this.state.editingDoctor.locations || [];
+                                    newUserLocations = this.state.editingDoctor ? this.state.editingDoctor.locations : [];
                                   } else {
                                     newUserLocations = this.state.newUserLocations;
                                   }
@@ -580,9 +591,11 @@ class DashboardScreenComponent extends React.Component {
                                   });
                                 }}
                                 defaultChecked={
-                                  this.state.editingDoctor && this.state.editingDoctor.locations.find((userLocation) => {
+                                  this.state.editingDoctor
+                                    ? this.state.editingDoctor.locations.find((userLocation) => {
                                     return userLocation === location.id;
-                                  }) || this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
+                                  })
+                                    : this.state.newUserLocations && this.state.newUserLocations.includes(location.id)
                                 }
                               />
                             </div>

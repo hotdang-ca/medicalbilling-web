@@ -7,28 +7,27 @@ const DATE_FORMAT = "MMM D";
 
 export const ReportSummary = ({ from, to, report, location, onCloseClicked }) => {
   let grandTotal = 0;
-
+  // I want typescript!! Anyway, this should be a unix timestamp
   return (
     <div className="summary-wrapper">
     <h3>
       <span>{ location }</span><br/>
-      <span>{ moment(from * 1000).format(DATE_FORMAT) }</span>
+      <span>{ moment.unix(from).format(DATE_FORMAT) }</span>
       <span> – </span>
-      <span>{ moment(to * 1000).format(DATE_FORMAT) }</span>
+      <span>{ moment.unix(to).format(DATE_FORMAT) }</span>
     </h3>
 
     <div>
       {
         Object.keys(report).map((reportKey) => {
+          const doctorName = report[reportKey].doctorName;
 
-          const firstName = reportKey.split('_')[0];
-          const lastName = reportKey.split('_')[1];
-
-          const doctorName = `${firstName} ${lastName}`;
           let doctorTotal = 0;
 
           Object.keys(report[reportKey]).forEach((itemKey) => {
-            doctorTotal += parseFloat(report[reportKey][itemKey]);
+            if (itemKey !== 'doctorName' && itemKey !== 'doctorId') {
+              doctorTotal += parseFloat(report[reportKey][itemKey]);
+            }
           });
           grandTotal += doctorTotal;
 
