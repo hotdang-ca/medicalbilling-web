@@ -81,7 +81,6 @@ class NewReportScreenComponent extends React.Component {
 
     const fromTimestamp = moment(from).unix();
     const toTimestamp = moment(to).unix();
-    debugger;
     return (
       <ReportSummary
         from={fromTimestamp}
