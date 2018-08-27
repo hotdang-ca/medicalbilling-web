@@ -66,7 +66,16 @@ export class ReportGenerator extends React.Component {
       return doctor.locations.includes(this.props.location);
     });
 
+    const initialReport = {};
+    filteredDoctors.forEach((doc) => {
+      initialReport[doc.id] = {
+        doctorName: `${doc.firstName} ${doc.lastName}`,
+        doctorId: doc.id,
+      };
+    });
+
     this.setState({
+      values: initialReport,
       doctors: filteredDoctors,
     });
   }
@@ -79,6 +88,7 @@ export class ReportGenerator extends React.Component {
 
   componentWillReceiveProps(nextProps) {
     if (nextProps.location !== this.props.location) {
+      this.values = {};
       this._fetchData();
     }
   }
@@ -93,7 +103,7 @@ export class ReportGenerator extends React.Component {
     let wcbTotal = 0;
     wcbTotal += doctorTotals.wcbCheque ? parseFloat(doctorTotals.wcbCheque) : 0;
     wcbTotal += doctorTotals.wcbDirect ? parseFloat(doctorTotals.wcbDirect) : 0;
-    return wcbTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });;
+    return wcbTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
   _calculatedMHSCValues = (key) => {
@@ -179,11 +189,12 @@ export class ReportGenerator extends React.Component {
         }
       }
 
-      const key = `${doctor.firstName}_${doctor.lastName}`;
+      const name = `${doctor.firstName}_${doctor.lastName}`;
+      const key = doctor.id;
 
       return (
         <div key={key} className="doctor-card">
-          <div><h4>Dr. { doctor.firstName } { doctor.lastName }</h4></div>
+          <div><h4 alt={`${doctor.id}`}>Dr. { doctor.firstName } { doctor.lastName }</h4></div>
           <div />
           <div>
             $ <input
@@ -431,8 +442,6 @@ export class ReportGenerator extends React.Component {
   }
 
   render() {
-    const { doctors } = this.state;
-
     return (
       <div
         className="report-generator"
