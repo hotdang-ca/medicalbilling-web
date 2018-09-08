@@ -353,7 +353,6 @@ export const ApiController = {
       return undefined;
     });
   },
-
   postDoctorReport: (token, newDoctorReport) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/reports`;
     const options = {

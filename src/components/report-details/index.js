@@ -20,6 +20,7 @@ export class ReportDetails extends React.Component {
     this.state = {
       doctorReportLoading: false,
       doctorButtonString: props.copiedDoctorValues ? 'Already copied to Doctor Report' : 'Copy to Doctor Report',
+      payrollReportButtonString: 'Copy to Clinic Payroll Report',
     };
 
     this._getDoctorReport();
@@ -73,6 +74,49 @@ export class ReportDetails extends React.Component {
         this.setState({
           doctorReportLoading: false,
           doctorButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : null } exported!`
+        });
+      }
+    });
+  }
+
+  _handleNewPayrollReport = async () => {
+    this.setState({
+      payrollReportLoading: true,
+    });
+
+    const { from, to, report, location, onCloseClicked, reportId } = this.props;
+
+    let reportsGenerated = 0;
+
+    Object.keys(report).forEach(async (doctorKey) => {
+      const thisReport = report[doctorKey];
+      let total = 0;
+
+      Object.keys(thisReport).forEach((reportKey) => {
+        if (reportKey !== 'doctorName' && reportKey !== 'doctorId') {
+          total += parseFloat(thisReport[reportKey]);
+        }
+      });
+
+      const newPayrollReport = {
+        doctor: thisReport.doctorId,
+        clinic: location.id,
+        reportDate: to,
+        doctorAmount: total * .25,
+      };
+
+      const token = Utils.restoreJwtToken();
+      console.log('REPORT', newPayrollReport);
+
+      // const result = await ApiController.postClinicReport(token, newPayrollReport);
+      reportsGenerated += 1;
+
+      if (reportsGenerated === Object.keys(report).length) {
+        // const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
+
+        this.setState({
+          payrollReportLoading: false,
+          payrollReportButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : null } exported!`
         });
       }
     });
@@ -158,7 +202,15 @@ export class ReportDetails extends React.Component {
                 { this.state.doctorButtonString }
               </Button>
 
-              <Button primary size="large">Copy to Clinic Payroll Report</Button>
+              <Button
+                primary
+                size="large"
+                loading={this.state.payrollReportLoading}
+                disabled={this.props.copiedPayrollValues}
+                onClick={this._handleNewPayrollReport}
+              >
+                { this.state.payrollReportButtonString}
+              </Button>
             </p>
             <Button size="mini" onClick={onCloseClicked}>Close</Button>
           </div>

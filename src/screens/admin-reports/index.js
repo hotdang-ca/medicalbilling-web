@@ -34,6 +34,21 @@ export class AdminReportsScreen extends React.Component {
     this._fetchLocations();
   }
 
+  _handlePayrollReport = (doctorId, locationId, payableDate, payableAmount) => {
+    console.log('Doctor:', doctorId);
+    console.log('Location: ', locationId);
+    console.log('Payroll Date: ', payableDate);
+    console.log('AMount: ', payableAmount);
+
+    const newPayrollReport = {
+      doctor: doctorId,
+      clinic: locationId,
+      reportDate: payableDate,
+      doctorAmount: payableAmount,
+    };
+
+  }
+
   _fetchLocations = async () => {
     const { locations } = await ApiController.listLocations(Utils.restoreJwtToken());
     this.setState({
@@ -229,6 +244,7 @@ export class AdminReportsScreen extends React.Component {
     });
 
     const locationName = this._locationName(report.clinic);
+    // console.log('report', report);
     return (
       <div>
         <p>
@@ -277,6 +293,13 @@ export class AdminReportsScreen extends React.Component {
             <div className="line-item-content">$ { report.doctorAmount.toFixed(2) }</div>
           </div>
         </div>
+
+        <Button
+          onClick={() => this._handlePayrollReport(report.doctor, report.clinic, report.reportDate, report.doctorAmount)}
+          primary
+        >
+          Copy to Payroll Report
+        </Button>
       </div>
     );
   }
