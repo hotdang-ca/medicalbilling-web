@@ -21,6 +21,7 @@ class DashboardScreenComponent extends React.Component {
 
       isLocationsModalOpen: {},
       isPhysicianLocationsModalOpen: {},
+      isPhysicianCommissionModalOpen: {},
       newUserLocations: undefined,
       newUsername: undefined,
       newUserPassword: undefined,
@@ -502,7 +503,7 @@ class DashboardScreenComponent extends React.Component {
       >
         {
           doctors && doctors.map((doctor) => {
-            const key = `${doctor.firstName}_${doctor.lastName}`;
+            const key = `${doctor.firstName}_${doctor.lastName}_${doctor.id}`;
 
             return (
               <List.Item
@@ -530,6 +531,96 @@ class DashboardScreenComponent extends React.Component {
                       // todo: when more than one location is set... how should this look?
                     }
                   </span>
+                  <br/>
+                  {
+                    doctor.percentage &&
+                      <span>
+                        <strong>Commission:</strong>
+                        <Modal
+                          onClose={() => {}}
+                          open={this.state.isPhysicianCommissionModalOpen[key]}
+                          trigger={
+                            <Button
+                              color="blue"
+                              size="mini"
+                              onClick={() => {
+                                this.setState({
+                                  isPhysicianCommissionModalOpen: {
+                                    ...this.state.isPhysicianCommissionModalOpen,
+                                    [key]: true,
+                                  },
+                                  editingDoctor: doctor
+                                });
+                              }}
+                            >{ doctor.percentage }%</Button>
+                          }
+                        >
+                          <Modal.Header>{doctor.firstName} {doctor.lastName} Commission Percentage</Modal.Header>
+                          <Modal.Content>
+                            <h3>Commission</h3>
+                            <input
+                              type="number"
+                              value={this.state.editingDoctor && this.state.editingDoctor.percentage}
+                              onChange={(e) => {
+                                this.setState({
+                                  editingDoctor: {
+                                    ...this.state.editingDoctor,
+                                    percentage: e.target.value,
+                                  }
+                                });
+                              }}
+                            ></input>
+                          </Modal.Content>
+                          <Divider />
+                          <Modal.Actions>
+                            <Button
+                              negative
+                              onClick={() => {
+                                this.setState({
+                                  isPhysicianCommissionModalOpen: {
+                                    ...this.state.isPhysicianCommissionModalOpen,
+                                    [key]: false,
+                                  },
+                                  editingDoctor: undefined,
+                                }, () => {
+                                  this._fetchPhysicians();
+                                });
+                              }}
+                            >
+                            Cancel
+                          </Button>
+
+                            <Button
+                              positive
+                              labelPosition='right'
+                              icon='checkmark'
+                              loading={this.state.isLoading}
+                              content='Save'
+                              onClick={async () => {
+                                this.setState({
+                                  isLoading: true,
+                                });
+
+                                const doctorObject = this.state.editingDoctor;
+
+                                const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
+
+                                this.setState({
+                                  isLoading: false,
+                                  isPhysicianCommissionModalOpen: {
+                                    ...this.state.isPhysicianCommissionModalOpen,
+                                    [key]: !result.success,
+                                  },
+                                  editingDoctor: undefined,
+                                }, () => {
+                                  this._fetchPhysicians();
+                                });
+                              }}
+                            />
+                        </Modal.Actions>
+                      </Modal>
+                      </span>
+                  }
                 </List.Content>
                 <div style={{ width: '50%', textAlign: 'right' }}>
                   <Modal
