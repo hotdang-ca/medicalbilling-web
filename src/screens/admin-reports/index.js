@@ -34,11 +34,11 @@ export class AdminReportsScreen extends React.Component {
     this._fetchLocations();
   }
 
-  _handlePayrollReport = (doctorId, locationId, payableDate, payableAmount) => {
+  _handlePayrollReport = async (doctorId, locationId, payableDate, payableAmount) => {
     console.log('Doctor:', doctorId);
     console.log('Location: ', locationId);
     console.log('Payroll Date: ', payableDate);
-    console.log('AMount: ', payableAmount);
+    console.log('Amount: ', payableAmount);
 
     const newPayrollReport = {
       doctor: doctorId,
@@ -46,6 +46,9 @@ export class AdminReportsScreen extends React.Component {
       reportDate: payableDate,
       doctorAmount: payableAmount,
     };
+
+    const result = await ApiController.postLocationReport(Utils.restoreJwtToken(), newPayrollReport);
+    console.log('result', result);
 
   }
 

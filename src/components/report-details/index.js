@@ -106,11 +106,9 @@ export class ReportDetails extends React.Component {
       };
 
       const token = Utils.restoreJwtToken();
-      console.log('REPORT', newPayrollReport);
+      const result = await ApiController.postClinicReport(token, newPayrollReport);
 
-      // const result = await ApiController.postClinicReport(token, newPayrollReport);
       reportsGenerated += 1;
-
       if (reportsGenerated === Object.keys(report).length) {
         // const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
 
