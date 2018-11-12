@@ -4,35 +4,6 @@ import DoctorSearch from './doctor-search';
 import './styles.css';
 import { ApiController } from '../../utils/api';
 import { restoreJwtToken } from '../../utils';
-const VALID_INPUT_KEY_CODES = [
-  "Backspace",
-  "ArrowUp",
-  "ArrowLeft",
-  "ArrowDown",
-  "ArrowRight",
-  "Digit0",
-  "Digit1",
-  "Digit2",
-  "Digit3",
-  "Digit4",
-  "Digit5",
-  "Digit6",
-  "Digit7",
-  "Digit8",
-  "Digit9",
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "0",
-  ".",
-  "Tab",
-];
 
 export class ReportGenerator extends React.Component {
   constructor(props) {
@@ -165,12 +136,6 @@ export class ReportGenerator extends React.Component {
     return doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
-  _filterForValidEntries = (e) => {
-    if (!VALID_INPUT_KEY_CODES.includes(e.key)) {
-      e.preventDefault();
-    }
-  }
-
   _renderDoctorInputFields = () => {
     const { doctors } = this.state;
 
@@ -199,7 +164,6 @@ export class ReportGenerator extends React.Component {
           <div>
             $ <input
                 placeholder="WCB Cheque"
-                onKeyDown={this._filterForValidEntries}
                 value={this.state.values[key] && this.state.values[key].wcbCheque}
                 ref={(elem) => this.wcbChequeInput = elem}
                 onChange={(e) => {
