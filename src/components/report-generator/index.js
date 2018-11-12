@@ -163,6 +163,38 @@ export class ReportGenerator extends React.Component {
           <div />
           <div>
             $ <input
+                placeholder="MHSC"
+                onKeyDown={this._filterForValidEntries}
+                value={this.state.values[key] && this.state.values[key].mhscDirect}
+                onChange={(e) => {
+                  const { values } = this.state;
+
+                  if (values[key]) {
+                    values[key] = {
+                      ...values[key],
+                      mhscDirect: e.target.value,
+                    };
+                  } else {
+                    values[key] = {
+                      mhscDirect: e.target.value,
+                    }
+                  }
+
+                  this.setState({
+                    values,
+                  }, () => {
+                    this.props.onChange(values);
+                  });
+                }}
+              />
+          </div>
+          <div className="total-row">
+            <span>MHSC Total:&nbsp;
+            { this._calculatedMHSCValues(key) }</span>
+          </div>
+
+          <div>
+            $ <input
                 placeholder="WCB Cheque"
                 value={this.state.values[key] && this.state.values[key].wcbCheque}
                 ref={(elem) => this.wcbChequeInput = elem}
@@ -219,39 +251,6 @@ export class ReportGenerator extends React.Component {
             <span>WCB Total:&nbsp;
             { this._calculatedWCBValues(key) }</span>
           </div>
-
-          <div>
-            $ <input
-                placeholder="MHSC"
-                onKeyDown={this._filterForValidEntries}
-                value={this.state.values[key] && this.state.values[key].mhscDirect}
-                onChange={(e) => {
-                  const { values } = this.state;
-
-                  if (values[key]) {
-                    values[key] = {
-                      ...values[key],
-                      mhscDirect: e.target.value,
-                    };
-                  } else {
-                    values[key] = {
-                      mhscDirect: e.target.value,
-                    }
-                  }
-
-                  this.setState({
-                    values,
-                  }, () => {
-                    this.props.onChange(values);
-                  });
-                }}
-              />
-          </div>
-          <div className="total-row">
-            <span>MHSC Total:&nbsp;
-            { this._calculatedMHSCValues(key) }</span>
-          </div>
-
           <div>
             $ <input
                 placeholder="Cash"
