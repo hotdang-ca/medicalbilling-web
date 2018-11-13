@@ -21,14 +21,12 @@ export class ReportDetails extends React.Component {
       doctorReportLoading: false,
       doctorButtonString: props.copiedDoctorValues ? 'Already copied to Doctor Report' : 'Copy to Doctor Report',
       payrollReportButtonString: 'Copy to Clinic Payroll Report',
+      doctors: [],
     };
-
-    this._getDoctorReport();
   }
 
-  _getDoctorReport = async () => {
-    // this doesn't belong here
-    const reports = await ApiController.listDoctorReports("5b82f874e4f76b24707679a3", Utils.restoreJwtToken());
+  componentWillMount() {
+    this._fetchDoctors();
   }
 
   _handleNewDoctorReport = async () => {
@@ -37,6 +35,7 @@ export class ReportDetails extends React.Component {
     });
 
     const { from, to, report, location, onCloseClicked, reportId } = this.props;
+    const { doctors } = this.state;
 
     let reportsGenerated = 0;
 
@@ -44,6 +43,7 @@ export class ReportDetails extends React.Component {
       const thisReport = report[doctorKey];
       let total = 0;
       let lineItems = [];
+      const doctor = doctors.find((doc) => doc.id === doctorKey);
 
       Object.keys(thisReport).forEach((reportKey) => {
         if (reportKey !== 'doctorName' && reportKey !== 'doctorId') {
@@ -60,8 +60,8 @@ export class ReportDetails extends React.Component {
         reportDate: to,
         lineItems,
         total,
-        clinicAmount: total * .75,
-        doctorAmount: total * .25,
+        clinicAmount: total * (1 - (doctor.percentage / 100)),
+        doctorAmount: total * (doctor.percentage / 100),
       };
 
       const token = Utils.restoreJwtToken();
@@ -73,9 +73,16 @@ export class ReportDetails extends React.Component {
 
         this.setState({
           doctorReportLoading: false,
-          doctorButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : null } exported!`
+          doctorButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : '' } exported!`
         });
       }
+    });
+  }
+
+  _fetchDoctors = async () => {
+    const { doctors } = await ApiController.listDoctors(Utils.restoreJwtToken());
+    this.setState({
+      doctors,
     });
   }
 
@@ -85,12 +92,14 @@ export class ReportDetails extends React.Component {
     });
 
     const { from, to, report, location, onCloseClicked, reportId } = this.props;
+    const { doctors } = this.state;
 
     let reportsGenerated = 0;
 
     Object.keys(report).forEach(async (doctorKey) => {
       const thisReport = report[doctorKey];
       let total = 0;
+      const doctor = doctors.find((doc) => doc.id === doctorKey);
 
       Object.keys(thisReport).forEach((reportKey) => {
         if (reportKey !== 'doctorName' && reportKey !== 'doctorId') {
@@ -102,7 +111,7 @@ export class ReportDetails extends React.Component {
         doctor: thisReport.doctorId,
         clinic: location.id,
         reportDate: to,
-        doctorAmount: total * .25,
+        doctorAmount: total * (doctor.percentage / 100),
       };
 
       const token = Utils.restoreJwtToken();
@@ -110,11 +119,11 @@ export class ReportDetails extends React.Component {
 
       reportsGenerated += 1;
       if (reportsGenerated === Object.keys(report).length) {
-        // const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
+        const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedPayrollValues: true, });
 
         this.setState({
           payrollReportLoading: false,
-          payrollReportButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : null } exported!`
+          payrollReportButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : '' } exported!`
         });
       }
     });

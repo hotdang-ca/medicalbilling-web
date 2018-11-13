@@ -4,35 +4,6 @@ import DoctorSearch from './doctor-search';
 import './styles.css';
 import { ApiController } from '../../utils/api';
 import { restoreJwtToken } from '../../utils';
-const VALID_INPUT_KEY_CODES = [
-  "Backspace",
-  "ArrowUp",
-  "ArrowLeft",
-  "ArrowDown",
-  "ArrowRight",
-  "Digit0",
-  "Digit1",
-  "Digit2",
-  "Digit3",
-  "Digit4",
-  "Digit5",
-  "Digit6",
-  "Digit7",
-  "Digit8",
-  "Digit9",
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8",
-  "9",
-  "0",
-  ".",
-  "Tab",
-];
 
 export class ReportGenerator extends React.Component {
   constructor(props) {
@@ -165,12 +136,6 @@ export class ReportGenerator extends React.Component {
     return doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
-  _filterForValidEntries = (e) => {
-    if (!VALID_INPUT_KEY_CODES.includes(e.key)) {
-      e.preventDefault();
-    }
-  }
-
   _renderDoctorInputFields = () => {
     const { doctors } = this.state;
 
@@ -198,8 +163,39 @@ export class ReportGenerator extends React.Component {
           <div />
           <div>
             $ <input
-                placeholder="WCB Cheque"
+                placeholder="MHSC"
                 onKeyDown={this._filterForValidEntries}
+                value={this.state.values[key] && this.state.values[key].mhscDirect}
+                onChange={(e) => {
+                  const { values } = this.state;
+
+                  if (values[key]) {
+                    values[key] = {
+                      ...values[key],
+                      mhscDirect: e.target.value,
+                    };
+                  } else {
+                    values[key] = {
+                      mhscDirect: e.target.value,
+                    }
+                  }
+
+                  this.setState({
+                    values,
+                  }, () => {
+                    this.props.onChange(values);
+                  });
+                }}
+              />
+          </div>
+          <div className="total-row">
+            <span>MHSC Total:&nbsp;
+            { this._calculatedMHSCValues(key) }</span>
+          </div>
+
+          <div>
+            $ <input
+                placeholder="WCB Cheque"
                 value={this.state.values[key] && this.state.values[key].wcbCheque}
                 ref={(elem) => this.wcbChequeInput = elem}
                 onChange={(e) => {
@@ -255,39 +251,6 @@ export class ReportGenerator extends React.Component {
             <span>WCB Total:&nbsp;
             { this._calculatedWCBValues(key) }</span>
           </div>
-
-          <div>
-            $ <input
-                placeholder="MHSC"
-                onKeyDown={this._filterForValidEntries}
-                value={this.state.values[key] && this.state.values[key].mhscDirect}
-                onChange={(e) => {
-                  const { values } = this.state;
-
-                  if (values[key]) {
-                    values[key] = {
-                      ...values[key],
-                      mhscDirect: e.target.value,
-                    };
-                  } else {
-                    values[key] = {
-                      mhscDirect: e.target.value,
-                    }
-                  }
-
-                  this.setState({
-                    values,
-                  }, () => {
-                    this.props.onChange(values);
-                  });
-                }}
-              />
-          </div>
-          <div className="total-row">
-            <span>MHSC Total:&nbsp;
-            { this._calculatedMHSCValues(key) }</span>
-          </div>
-
           <div>
             $ <input
                 placeholder="Cash"

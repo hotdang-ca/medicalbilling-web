@@ -93,11 +93,16 @@ class NewReportScreenComponent extends React.Component {
 
   _renderLocationPicker = (locations) => {
     const options = locations.map((location) => {
-      const locationObject = this.props.locations && this.props.locations.filter((loc) => {
+      const locationObject = this.props.locations && this.props.locations.find((loc) => {
         return loc.id === location;
-      })[0];
+      });
 
-      return { text: locationObject.name, value: locationObject.id }
+      if (locationObject) {
+        const locationValue = { text: locationObject.name, value: locationObject.id };
+        return locationValue;
+      } else {
+        return { text: '', value: '' };
+      }
     });
 
     return (
