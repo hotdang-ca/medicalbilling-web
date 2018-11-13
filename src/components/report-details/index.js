@@ -119,11 +119,11 @@ export class ReportDetails extends React.Component {
 
       reportsGenerated += 1;
       if (reportsGenerated === Object.keys(report).length) {
-        // const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
+        const reportExportedResult = await ApiController.updateClinicReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
 
         this.setState({
           payrollReportLoading: false,
-          payrollReportButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : null } exported!`
+          payrollReportButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : '' } exported!`
         });
       }
     });

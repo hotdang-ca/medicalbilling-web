@@ -397,6 +397,54 @@ export const ApiController = {
     });
   },
 
+  postClinicReport: (token, newPayrollReport) => {
+    const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/reports`;
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(newPayrollReport),
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return apiResponse.json();
+    }).then((parsedApiResponse) => {
+      return parsedApiResponse;
+    }).catch((apiError) => {
+      return [];
+    });
+  },
+
+  updateClinicReport: (id, token, updateObject) => {
+    const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/${updateObject.id}/report`;
+
+    const options = {
+      method: 'PATCH',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(updateObject),
+    };
+
+    return fetch(URL, options)
+    .then((res) => {
+      return res.json();
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log(err);
+      return undefined;
+    });
+  },
+
   postReport: (token, report) => {
     const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/`;
     const options = {
