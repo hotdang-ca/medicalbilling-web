@@ -119,7 +119,7 @@ export class ReportDetails extends React.Component {
 
       reportsGenerated += 1;
       if (reportsGenerated === Object.keys(report).length) {
-        const reportExportedResult = await ApiController.updateClinicReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
+        const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedPayrollValues: true, });
 
         this.setState({
           payrollReportLoading: false,
