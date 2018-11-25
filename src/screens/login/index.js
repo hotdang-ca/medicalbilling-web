@@ -23,10 +23,19 @@ class LoginScreenComponent extends React.Component {
     if (token) {
       // change state
       const { sub } = Utils.parseJwtToken(token);
-      const user = await ApiController.getUser(sub, token);
-      if (user) {
-        // as good as authenticated
-        this.props.handleLoggedIn(user, token);
+
+      try {
+        const user = await ApiController.getUser(sub, token);
+        if (user) {
+          // as good as authenticated
+          this.props.handleLoggedIn(user, token);
+        }
+      } catch (e) {
+        // maybe clear some settings, too...
+        if (e.code === 403) {
+          window.alert("You've been signed out due to inactivity.");
+          this.props.history.push('/login');
+        }
       }
     }
   }
@@ -39,7 +48,6 @@ class LoginScreenComponent extends React.Component {
 
     const { username, password } = this.state;
     // api controller login
-
     const loginResult = await ApiController.signIn(username, password);
 
     if (loginResult && loginResult.success) {

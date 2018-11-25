@@ -1,3 +1,6 @@
+import MomentLocaleUtils from "react-day-picker/lib/src/addons/MomentLocaleUtils";
+import Utils from './index';
+
 const BASE_URL = process.env.API_BASE || '/api';
 
 const ENDPOINT_SIGN_IN = 'signin';
@@ -5,6 +8,29 @@ const ENDPOINT_USERS = 'users';
 const ENDPOINT_CLINICS = 'clinics';
 const ENDPOINT_DOCTORS = 'doctors';
 const ENDPOINT_REPORTS = 'reports';
+
+const handleApiError = (apiError) => {
+  const error = new Error(apiError.message);
+  error.code = apiError.code;
+  throw error;
+};
+
+const parsedResponseForErrors = (apiResponse) => {
+  if (apiResponse.status === 403) {
+    Utils.destroyJwtToken();
+    return ({ error: { code: apiResponse.status, text: apiResponse.statusText }});
+  }
+
+  return apiResponse.json();
+}
+
+const throwIfUnauthorized = (parsedApiResponse) => {
+  if (parsedApiResponse.error) {
+    const err = new Error(parsedApiResponse.error.text);
+    err.code = parsedApiResponse.error.code;
+    throw err;
+  }
+}
 
 export const ApiController = {
   signIn: (username, password) => {
@@ -20,8 +46,9 @@ export const ApiController = {
     };
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      console.log('res', apiResponse);
+      return apiResponse.json();
     })
     .then((parsedApiResult) => {
       return parsedApiResult;
@@ -41,14 +68,11 @@ export const ApiController = {
     };
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
-    }).catch((err) => {
-      console.log('api error', err);
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
   addUser: (username, password, firstName, lastName, role, location, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_USERS}/`;
@@ -74,14 +98,11 @@ export const ApiController = {
     // console.log('options', options);
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
-    }).catch((err) => {
-      console.log('api error', err);
-      return undefined;
-    });
+    }).catch(handleApiError);
 
   },
   listUsers: (token) => {
@@ -98,12 +119,11 @@ export const ApiController = {
 
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return [];
-    });
+    }).catch(handleApiError);
   },
   updateUser: (token, newUserObject) => {
     const URL = `${BASE_URL}/${ENDPOINT_USERS}/${newUserObject.username}`;
@@ -120,16 +140,12 @@ export const ApiController = {
     };
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
-    }).catch((err) => {
-      console.log(err);
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
-
   deleteUser: (username, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_USERS}/${username}`;
     const options = {
@@ -143,12 +159,11 @@ export const ApiController = {
 
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
 
   listLocations: (token) => {
@@ -161,16 +176,15 @@ export const ApiController = {
         'Authorization': `Bearer ${token}`,
       },
     };
-
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return [];
-    });
+    }).catch(handleApiError);
   },
+
   addLocation: (name, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/`;
 
@@ -188,14 +202,11 @@ export const ApiController = {
     };
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
-    }).catch((err) => {
-      console.log('api error', err);
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
   deleteLocation: (location, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/${location.id}`;
@@ -209,12 +220,11 @@ export const ApiController = {
     };
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
   postLocationReport: (token, report) => {
     const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/reports`;
@@ -230,12 +240,11 @@ export const ApiController = {
     };
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
 
   listDoctors: (token) => {
@@ -251,12 +260,11 @@ export const ApiController = {
 
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return [];
-    });
+    }).catch(handleApiError);
   },
   addDoctor: (firstName, lastName, location, percentage, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/`;
@@ -278,14 +286,11 @@ export const ApiController = {
     };
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
-    }).catch((err) => {
-      console.log('api error', err);
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
   updateDoctor: (token, newDoctorObject) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${newDoctorObject.id}`;
@@ -302,14 +307,11 @@ export const ApiController = {
     };
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
-    }).catch((err) => {
-      console.log(err);
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
   deleteDoctor: (id, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${id}`;
@@ -323,12 +325,11 @@ export const ApiController = {
     };
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
   listDoctorReports: (id, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${id}/reports`;
@@ -343,12 +344,11 @@ export const ApiController = {
 
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return [];
-    });
+    }).catch(handleApiError);
   },
   updateDoctorReport: (id, token, updateObject) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${updateObject.id}/report`;
@@ -365,14 +365,11 @@ export const ApiController = {
     };
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
-    }).catch((err) => {
-      console.log(err);
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
   postDoctorReport: (token, newDoctorReport) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/reports`;
@@ -389,12 +386,11 @@ export const ApiController = {
 
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return [];
-    });
+    }).catch(handleApiError);
   },
 
   postClinicReport: (token, newPayrollReport) => {
@@ -412,12 +408,11 @@ export const ApiController = {
 
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return [];
-    });
+    }).catch(handleApiError);
   },
 
   updateClinicReport: (id, token, updateObject) => {
@@ -435,14 +430,11 @@ export const ApiController = {
     };
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
-    }).catch((err) => {
-      console.log(err);
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
 
   postReport: (token, report) => {
@@ -460,12 +452,11 @@ export const ApiController = {
 
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return {};
-    });
+    }).catch(handleApiError);
   },
 
   listReports: (token) => {
@@ -481,12 +472,11 @@ export const ApiController = {
 
     return fetch(URL, options)
     .then((apiResponse) => {
-      return apiResponse.json();
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
       return parsedApiResponse;
-    }).catch((apiError) => {
-      return { error: apiError };
-    });
+    }).catch(handleApiError);
   },
 
   updateReport: (id, token, updatedObject) => {
@@ -504,13 +494,10 @@ export const ApiController = {
     };
 
     return fetch(URL, options)
-    .then((res) => {
-      return res.json();
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
-    }).catch((err) => {
-      console.log(err);
-      return undefined;
-    });
+    }).catch(handleApiError);
   },
 }

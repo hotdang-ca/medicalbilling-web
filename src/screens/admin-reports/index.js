@@ -47,30 +47,62 @@ export class AdminReportsScreen extends React.Component {
       doctorAmount: payableAmount,
     };
 
-    const result = await ApiController.postLocationReport(Utils.restoreJwtToken(), newPayrollReport);
-    console.log('result', result);
+    try {
+      const result = await ApiController.postLocationReport(Utils.restoreJwtToken(), newPayrollReport);
+      console.log('result', result);
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
+    }
 
   }
 
   _fetchLocations = async () => {
-    const { locations } = await ApiController.listLocations(Utils.restoreJwtToken());
-    this.setState({
-      locations,
-    });
+    try {
+      const { locations } = await ApiController.listLocations(Utils.restoreJwtToken());
+      this.setState({
+        locations,
+      });
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
+    }
   }
 
   _fetchClinicReports = async () => {
-    const { reports } = await ApiController.listReports(Utils.restoreJwtToken());
-    this.setState({
-      reports,
-    });
+    try {
+      const { reports } = await ApiController.listReports(Utils.restoreJwtToken());
+      this.setState({
+        reports,
+      });
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
+    }
   }
 
   _fetchDoctors = async () => {
-    const { doctors } = await ApiController.listDoctors(Utils.restoreJwtToken());
-    this.setState({
-      doctors,
-    });
+    try {
+      const { doctors } = await ApiController.listDoctors(Utils.restoreJwtToken());
+      this.setState({
+        doctors,
+      });
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
+    }
   }
 
   _locationName = (locationId) => {
@@ -92,7 +124,7 @@ export class AdminReportsScreen extends React.Component {
   }
 
   _renderClinicReportsTable = (reports) => {
-    if (reports.length === 0) {
+    if (reports && reports.length === 0 || !reports) {
       return <div>No Clinic Reports</div>
     }
 
@@ -200,13 +232,21 @@ export class AdminReportsScreen extends React.Component {
                 <Button
                   primary
                   onClick={async () => {
-                    const { doctorReports } = await ApiController.listDoctorReports(doctor.id, Utils.restoreJwtToken());
+                    try {
+                      const { doctorReports } = await ApiController.listDoctorReports(doctor.id, Utils.restoreJwtToken());
 
-                    this.setState({
-                      currentDoctorName: doctorName,
-                      doctorReports,
-                      currentTask: TASKS.ViewDoctorReports,
-                    });
+                      this.setState({
+                        currentDoctorName: doctorName,
+                        doctorReports,
+                        currentTask: TASKS.ViewDoctorReports,
+                      });
+                    } catch (e) {
+                      // maybe clear some settings, too...
+                      if (e.code === 403) {
+                        window.alert("You've been signed out due to inactivity.");
+                        this.props.history.push('/login');
+                      }
+                    }
                   }}
                 >
                   View Doctor Reports

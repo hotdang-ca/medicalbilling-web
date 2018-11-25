@@ -92,6 +92,10 @@ class NewReportScreenComponent extends React.Component {
   }
 
   _renderLocationPicker = (locations) => {
+    if (!locations) {
+      return { text: '', value: '' };
+    }
+
     const options = locations.map((location) => {
       const locationObject = this.props.locations && this.props.locations.find((loc) => {
         return loc.id === location;
@@ -201,11 +205,19 @@ class NewReportScreenComponent extends React.Component {
                   report,
                 };
 
-                await ApiController.postReport(Utils.restoreJwtToken(), reportPayload);
+                try {
+                  await ApiController.postReport(Utils.restoreJwtToken(), reportPayload);
 
-                this.setState({
-                  isReportSubmitted: true,
-                });
+                  this.setState({
+                    isReportSubmitted: true,
+                  });
+                } catch (e) {
+                  // maybe clear some settings, too...
+                  if (e.code === 403) {
+                    window.alert("You've been signed out due to inactivity.");
+                    this.props.history.push('/login');
+                  }
+                }
               }}
             >
               Finish Report

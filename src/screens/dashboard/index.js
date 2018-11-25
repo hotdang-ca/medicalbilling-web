@@ -44,42 +44,48 @@ class DashboardScreenComponent extends React.Component {
       isLoading: true,
     });
 
-    const newUser = await ApiController.addUser(
-      newUsername,
-      newUserPassword,
-      newUserFirstName,
-      newUserLastName,
-      newUserRole,
-      newUserLocation,
-      Utils.restoreJwtToken(),
-    );
+    try {
+      const newUser = await ApiController.addUser(
+        newUsername,
+        newUserPassword,
+        newUserFirstName,
+        newUserLastName,
+        newUserRole,
+        newUserLocation,
+        Utils.restoreJwtToken(),
+      );
 
+      let errorMessage = undefined;
+      let successMessage = undefined;
+      if (newUser && newUser.success) {
+        successMessage = `Successfully created ${newUser.user.username}`;
 
-    let errorMessage = undefined;
-    let successMessage = undefined;
-    if (newUser && newUser.success) {
-      successMessage = `Successfully created ${newUser.user.username}`;
+        this.newUsernameInput.inputRef.value = '';
+        this.newPasswordInput.inputRef.value = '';
+        this.newFirstnameInput.inputRef.value = '';
+        this.newLastnameInput.inputRef.value = '';
+      } else {
+        errorMessage = newUser ? newUser.message : 'Something went wrong.';
+      }
+      this.setState({
+        errorMessage,
+        successMessage,
+        isLoading: false,
 
-      this.newUsernameInput.inputRef.value = '';
-      this.newPasswordInput.inputRef.value = '';
-      this.newFirstnameInput.inputRef.value = '';
-      this.newLastnameInput.inputRef.value = '';
-    } else {
-      errorMessage = newUser ? newUser.message : 'Something went wrong.';
+        newUsername: successMessage ? undefined : newUsername,
+        newUserPassword: successMessage ? undefined : newUserPassword,
+        newUserFirstName: successMessage ? undefined : newUserFirstName,
+        newUserLastName: successMessage ? undefined : newUserLastName,
+        newUserRole: successMessage ? undefined : newUserRole,
+        newUserLocation: successMessage ? undefined : newUserLocation,
+      });
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
     }
-
-    this.setState({
-      errorMessage,
-      successMessage,
-      isLoading: false,
-
-      newUsername: successMessage ? undefined : newUsername,
-      newUserPassword: successMessage ? undefined : newUserPassword,
-      newUserFirstName: successMessage ? undefined : newUserFirstName,
-      newUserLastName: successMessage ? undefined : newUserLastName,
-      newUserRole: successMessage ? undefined : newUserRole,
-      newUserLocation: successMessage ? undefined : newUserLocation,
-    });
   }
 
   _renderAddUserForm = () => {
@@ -310,7 +316,8 @@ class DashboardScreenComponent extends React.Component {
                             isLoading: true,
                           });
 
-                          const result = await ApiController.updateUser(Utils.restoreJwtToken(), userObject);
+                          try {
+                            const result = await ApiController.updateUser(Utils.restoreJwtToken(), userObject);
 
                           this.setState({
                             isLoading: false,
@@ -323,6 +330,13 @@ class DashboardScreenComponent extends React.Component {
                           }, () => {
                             this._fetchUsers();
                           });
+                          } catch (e) {
+                            // maybe clear some settings, too...
+                            if (e.code === 403) {
+                              window.alert("You've been signed out due to inactivity.");
+                              this.props.history.push('/login');
+                            }
+                          }
                         }}
                       />
                     </Modal.Actions>
@@ -340,8 +354,16 @@ class DashboardScreenComponent extends React.Component {
                   negative
                   onClick={async () => {
                     this.setState({ isLoading: true });
-                    await ApiController.deleteUser(user.username, Utils.restoreJwtToken());
-                    this._fetchUsers();
+                    try {
+                      await ApiController.deleteUser(user.username, Utils.restoreJwtToken());
+                      this._fetchUsers();
+                    } catch (e) {
+                      // maybe clear some settings, too...
+                      if (e.code === 403) {
+                        window.alert("You've been signed out due to inactivity.");
+                        this.props.history.push('/login');
+                      }
+                    }
                   }}
                 >
                   Delete
@@ -362,27 +384,35 @@ class DashboardScreenComponent extends React.Component {
       isLoading: true,
     });
 
-    const newClinic = await ApiController.addLocation(
-      newClinicName,
-      Utils.restoreJwtToken(),
-    );
+    try {
+      const newClinic = await ApiController.addLocation(
+        newClinicName,
+        Utils.restoreJwtToken(),
+      );
 
-    let errorMessage = undefined;
-    let successMessage = undefined;
-    if (newClinic && newClinic.success) {
-      successMessage = `Successfully created ${newClinic.clinic.name}`;
-      this.newClinicNameInput.inputRef.value = '';
-    } else {
-      errorMessage = newClinic ? newClinic.message : 'Something went wrong.';
+      let errorMessage = undefined;
+      let successMessage = undefined;
+      if (newClinic && newClinic.success) {
+        successMessage = `Successfully created ${newClinic.clinic.name}`;
+        this.newClinicNameInput.inputRef.value = '';
+      } else {
+        errorMessage = newClinic ? newClinic.message : 'Something went wrong.';
+      }
+
+      this.setState({
+        errorMessage,
+        successMessage,
+        isLoading: false,
+
+        newClinicName: successMessage ? undefined : newClinicName,
+      });
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
     }
-
-    this.setState({
-      errorMessage,
-      successMessage,
-      isLoading: false,
-
-      newClinicName: successMessage ? undefined : newClinicName,
-    });
   }
 
   _onNewPhysicianClicked = async () => {
@@ -393,36 +423,44 @@ class DashboardScreenComponent extends React.Component {
       isLoading: true,
     });
 
-    const newPhysician = await ApiController.addDoctor(
-      newPhysicianFirstName,
-      newPhysicianLastName,
-      newPhysicianLocation,
-      newPhysicianPercentage,
-      Utils.restoreJwtToken(),
-    );
+    try {
+      const newPhysician = await ApiController.addDoctor(
+        newPhysicianFirstName,
+        newPhysicianLastName,
+        newPhysicianLocation,
+        newPhysicianPercentage,
+        Utils.restoreJwtToken(),
+      );
 
-    let errorMessage = undefined;
-    let successMessage = undefined;
-    if (newPhysician && newPhysician.success) {
-      successMessage = `Successfully created ${newPhysician.doctor.firstName ? newPhysician.doctor.firstName : ''} ${newPhysician.doctor.lastName}`;
+      let errorMessage = undefined;
+      let successMessage = undefined;
+      if (newPhysician && newPhysician.success) {
+        successMessage = `Successfully created ${newPhysician.doctor.firstName ? newPhysician.doctor.firstName : ''} ${newPhysician.doctor.lastName}`;
 
-      this.newDoctorFirstnameInput.inputRef.value = '';
-      this.newDoctorLastnameInput.inputRef.value = '';
-      this.newDoctorPercentage.inputRef.value = '';
-    } else {
-      errorMessage = newPhysician ? newPhysician.message : 'Something went wrong.';
+        this.newDoctorFirstnameInput.inputRef.value = '';
+        this.newDoctorLastnameInput.inputRef.value = '';
+        this.newDoctorPercentage.inputRef.value = '';
+      } else {
+        errorMessage = newPhysician ? newPhysician.message : 'Something went wrong.';
+      }
+
+      this.setState({
+        errorMessage,
+        successMessage,
+        isLoading: false,
+
+        newPhysicianFirstName: successMessage ? undefined : newPhysicianFirstName,
+        newPhysicianLastName: successMessage ? undefined : newPhysicianLastName,
+        newPhysicianLocation: successMessage ? undefined : newPhysicianLocation,
+        newPhysicianPercentage: successMessage ? undefined : newPhysicianPercentage,
+      });
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
     }
-
-    this.setState({
-      errorMessage,
-      successMessage,
-      isLoading: false,
-
-      newPhysicianFirstName: successMessage ? undefined : newPhysicianFirstName,
-      newPhysicianLastName: successMessage ? undefined : newPhysicianLastName,
-      newPhysicianLocation: successMessage ? undefined : newPhysicianLocation,
-      newPhysicianPercentage: successMessage ? undefined : newPhysicianPercentage,
-    });
   }
 
   _renderAddPhysicianForm = () => {
@@ -603,18 +641,26 @@ class DashboardScreenComponent extends React.Component {
 
                                 const doctorObject = this.state.editingDoctor;
 
-                                const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
+                                try {
+                                  const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
 
-                                this.setState({
-                                  isLoading: false,
-                                  isPhysicianCommissionModalOpen: {
-                                    ...this.state.isPhysicianCommissionModalOpen,
-                                    [key]: !result.success,
-                                  },
-                                  editingDoctor: undefined,
-                                }, () => {
-                                  this._fetchPhysicians();
-                                });
+                                  this.setState({
+                                    isLoading: false,
+                                    isPhysicianCommissionModalOpen: {
+                                      ...this.state.isPhysicianCommissionModalOpen,
+                                      [key]: !result.success,
+                                    },
+                                    editingDoctor: undefined,
+                                  }, () => {
+                                    this._fetchPhysicians();
+                                  });
+                                } catch (e) {
+                                  // maybe clear some settings, too...
+                                  if (e.code === 403) {
+                                    window.alert("You've been signed out due to inactivity.");
+                                    this.props.history.push('/login');
+                                  }
+                                }
                               }}
                             />
                         </Modal.Actions>
@@ -728,19 +774,27 @@ class DashboardScreenComponent extends React.Component {
                               isLoading: true,
                             });
 
-                            const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
+                            try {
+                              const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
 
-                            this.setState({
-                              isLoading: false,
-                              isPhysicianLocationsModalOpen: {
-                                ...this.state.isPhysicianLocationsModalOpen,
-                                [key]: !result.success,
-                              },
-                              newUserLocations: undefined,
-                              editingDoctor: undefined,
-                            }, () => {
-                              this._fetchPhysicians();
-                            });
+                              this.setState({
+                                isLoading: false,
+                                isPhysicianLocationsModalOpen: {
+                                  ...this.state.isPhysicianLocationsModalOpen,
+                                  [key]: !result.success,
+                                },
+                                newUserLocations: undefined,
+                                editingDoctor: undefined,
+                              }, () => {
+                                this._fetchPhysicians();
+                              });
+                            } catch (e) {
+                              // maybe clear some settings, too...
+                              if (e.code === 403) {
+                                window.alert("You've been signed out due to inactivity.");
+                                this.props.history.push('/login');
+                              }
+                            }
                           }}
                         />
                       </Modal.Actions>
@@ -752,8 +806,16 @@ class DashboardScreenComponent extends React.Component {
                     negative
                     onClick={async () => {
                       this.setState({ isLoading: true });
-                      await ApiController.deleteDoctor(doctor.id, Utils.restoreJwtToken());
-                      this._fetchPhysicians();
+                      try {
+                        await ApiController.deleteDoctor(doctor.id, Utils.restoreJwtToken());
+                        this._fetchPhysicians();
+                      } catch (e) {
+                        // maybe clear some settings, too...
+                        if (e.code === 403) {
+                          window.alert("You've been signed out due to inactivity.");
+                          this.props.history.push('/login');
+                        }
+                      }
                     }}
                   >
                     Delete
@@ -826,8 +888,16 @@ class DashboardScreenComponent extends React.Component {
                 negative
                 onClick={async () => {
                   this.setState({ isLoading: true });
-                  await ApiController.deleteLocation(location, Utils.restoreJwtToken());
-                  this._fetchLocations();
+                  try {
+                    await ApiController.deleteLocation(location, Utils.restoreJwtToken());
+                    this._fetchLocations();
+                  } catch (e) {
+                    // maybe clear some settings, too...
+                    if (e.code === 403) {
+                      window.alert("You've been signed out due to inactivity.");
+                      this.props.history.push('/login');
+                    }
+                  }
                 }}
               >
                 Delete
@@ -845,11 +915,23 @@ class DashboardScreenComponent extends React.Component {
       isLoading: true,
     });
 
-    const locationResponse = await ApiController.listLocations(Utils.restoreJwtToken());
-    this.setState({
-      isLoading: false,
-      locations: locationResponse.clinics,
-    });
+    try {
+      const locationResponse = await ApiController.listLocations(Utils.restoreJwtToken());
+      this.setState({
+        isLoading: false,
+        locations: locationResponse.clinics,
+      });
+    } catch (e) {
+      const message = `${e.code}: ${e.message}`;
+      if (e.code === 403) {
+        if (e.code === 403) {
+          window.alert("You've been signed out due to inactivity.");
+          this.props.history.push('/login');
+        }
+      } else {
+        alert(`Error: ${message}`);
+      }
+    }
   }
 
   _fetchUsers = async () => {
@@ -857,11 +939,19 @@ class DashboardScreenComponent extends React.Component {
       isLoading: true,
     });
 
-    const userResponse = await ApiController.listUsers(Utils.restoreJwtToken());
-    this.setState({
-      isLoading: false,
-      users: userResponse.users,
-    });
+    try {
+      const userResponse = await ApiController.listUsers(Utils.restoreJwtToken());
+      this.setState({
+        isLoading: false,
+        users: userResponse.users,
+      });
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
+    }
   }
 
   _fetchPhysicians = async () => {
@@ -869,12 +959,20 @@ class DashboardScreenComponent extends React.Component {
       isLoading: true,
     });
 
-    const doctorResponse = await ApiController.listDoctors(Utils.restoreJwtToken());
+    try {
+      const doctorResponse = await ApiController.listDoctors(Utils.restoreJwtToken());
 
-    this.setState({
-      isLoading: false,
-      doctors: doctorResponse.doctors,
-    });
+      this.setState({
+        isLoading: false,
+        doctors: doctorResponse.doctors,
+      });
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
+    }
   }
 
   _renderCurrentAdminTask = () => {
@@ -992,6 +1090,7 @@ class DashboardScreenComponent extends React.Component {
           <AdminReportsScreen
             user={this.props.user}
             locations={this.state.locations}
+            history={this.props.history}
           />
         );
 
@@ -1000,6 +1099,7 @@ class DashboardScreenComponent extends React.Component {
           <NewReportScreen
             user={this.props.user}
             locations={this.state.locations}
+            history={this.props.history}
           />
         );
 

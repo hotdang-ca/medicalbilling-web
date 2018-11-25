@@ -27,28 +27,36 @@ export class ReportGenerator extends React.Component {
       return;
     }
 
-    const doctorResult = await ApiController.listDoctors(token);
+    try {
+      const doctorResult = await ApiController.listDoctors(token);
 
-    if (!doctorResult || typeof doctorResult.doctors === 'undefined') {
-      return;
+      if (!doctorResult || typeof doctorResult.doctors === 'undefined') {
+        return;
+      }
+
+      const filteredDoctors = doctorResult.doctors.filter((doctor) => {
+        return doctor.locations.includes(this.props.location);
+      });
+
+      const initialReport = {};
+      filteredDoctors.forEach((doc) => {
+        initialReport[doc.id] = {
+          doctorName: `${doc.firstName} ${doc.lastName}`,
+          doctorId: doc.id,
+        };
+      });
+
+      this.setState({
+        values: initialReport,
+        doctors: filteredDoctors,
+      });
+    } catch (e) {
+      // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
     }
-
-    const filteredDoctors = doctorResult.doctors.filter((doctor) => {
-      return doctor.locations.includes(this.props.location);
-    });
-
-    const initialReport = {};
-    filteredDoctors.forEach((doc) => {
-      initialReport[doc.id] = {
-        doctorName: `${doc.firstName} ${doc.lastName}`,
-        doctorId: doc.id,
-      };
-    });
-
-    this.setState({
-      values: initialReport,
-      doctors: filteredDoctors,
-    });
   }
 
   _onDoctorSearchChanged = (value) => {

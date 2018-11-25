@@ -65,25 +65,40 @@ export class ReportDetails extends React.Component {
       };
 
       const token = Utils.restoreJwtToken();
-      const result = await ApiController.postDoctorReport(token, newDoctorReport);
-      reportsGenerated += 1;
 
-      if (reportsGenerated === Object.keys(report).length) {
-        const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
+      try {
+        const result = await ApiController.postDoctorReport(token, newDoctorReport);
+        reportsGenerated += 1;
 
-        this.setState({
-          doctorReportLoading: false,
-          doctorButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : '' } exported!`
-        });
+        if (reportsGenerated === Object.keys(report).length) {
+          const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
+
+          this.setState({
+            doctorReportLoading: false,
+            doctorButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : '' } exported!`
+          });
+        }
+      } catch (e) {
+        if (e.code === 403) {
+          window.alert("You've been signed out due to inactivity.");
+          this.props.history.push('/login');
+        }
       }
     });
   }
 
   _fetchDoctors = async () => {
-    const { doctors } = await ApiController.listDoctors(Utils.restoreJwtToken());
-    this.setState({
-      doctors,
-    });
+    try {
+      const { doctors } = await ApiController.listDoctors(Utils.restoreJwtToken());
+      this.setState({
+        doctors,
+      });
+    } catch (e) {
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
+    }
   }
 
   _handleNewPayrollReport = async () => {
@@ -115,16 +130,24 @@ export class ReportDetails extends React.Component {
       };
 
       const token = Utils.restoreJwtToken();
-      const result = await ApiController.postClinicReport(token, newPayrollReport);
 
-      reportsGenerated += 1;
-      if (reportsGenerated === Object.keys(report).length) {
-        const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedPayrollValues: true, });
+      try {
+        const result = await ApiController.postClinicReport(token, newPayrollReport);
 
-        this.setState({
-          payrollReportLoading: false,
-          payrollReportButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : '' } exported!`
-        });
+        reportsGenerated += 1;
+        if (reportsGenerated === Object.keys(report).length) {
+          const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedPayrollValues: true, });
+
+          this.setState({
+            payrollReportLoading: false,
+            payrollReportButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : '' } exported!`
+          });
+        }
+      } catch (e) {
+        if (e.code === 403) {
+          window.alert("You've been signed out due to inactivity.");
+          this.props.history.push('/login');
+        }
       }
     });
   }
