@@ -494,4 +494,26 @@ export const ApiController = {
       return parsedApiResult;
     }).catch(handleApiError);
   },
+
+  email: (emailPayload, token) => {
+    const URL = `${BASE_URL}/reports/email`;
+
+    const options = {
+      method: 'POST',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(emailPayload),
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch(handleApiError);
+  },
 }

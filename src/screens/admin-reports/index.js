@@ -1,4 +1,6 @@
 import React from 'react';
+import ReactDOMServer from 'react-dom/server';
+
 import { Button, Dropdown } from 'semantic-ui-react';
 import moment from 'moment';
 
@@ -23,6 +25,7 @@ export class AdminReportsScreen extends React.Component {
     super(props);
     this.state = {
       reports: [],
+      isMailing: false,
       payrollReports: [],
       doctorReports: [],
       locations: [],
@@ -474,6 +477,8 @@ export class AdminReportsScreen extends React.Component {
   }
 
   _renderPayrollReportSelector = (reports) => {
+    const reportJsx = this._renderPayrollReport(this.state.selectedLocation, this.state.selectedPeriodEnding);
+
     return (
       <div>
         <h4>First, select clinic</h4>
@@ -486,11 +491,24 @@ export class AdminReportsScreen extends React.Component {
           <div
             style={{ margin: '8px 0', padding: 16, backgroundColor: '#efefef', border: '1px solid #0a0a0a' }}
           >
-            { this._renderPayrollReport(this.state.selectedLocation, this.state.selectedPeriodEnding) }
+            { reportJsx }
           </div>
 
           <Button
               primary
+              loading={this.state.isMailing}
+              onClick={async () => {
+                this.setState({ isMailing: true });
+                const response = await ApiController
+                  .email({
+                    to: 'james@hotdang.ca,ruheen.aziz@gmail.com',
+                    from: 'james@hotdang.ca',
+                    subject: 'Clinic Payroll Report',
+                    htmlContent: ReactDOMServer.renderToStaticMarkup(reportJsx),
+                  }, Utils.restoreJwtToken());
+
+                this.setState({ isMailing: false });
+              }}
             >
               Email Payroll Report
             </Button>
