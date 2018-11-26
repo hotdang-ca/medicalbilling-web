@@ -93,10 +93,11 @@ class NewReportScreenComponent extends React.Component {
 
   _renderLocationPicker = (locations) => {
     if (!locations) {
-      return { text: '', value: '' };
+      return { text: 'No clinics available', value: '' };
     }
 
     const options = locations.map((location) => {
+
       const locationObject = this.props.locations && this.props.locations.find((loc) => {
         return loc.id === location;
       });
@@ -113,7 +114,7 @@ class NewReportScreenComponent extends React.Component {
       <Dropdown
         inline
         options={options}
-        defaultValue={options[0].value}
+        defaultValue={options[0] && options[0].value}
         onChange={(e, { value }) => this.setState({ location: value })}
       />
     );
