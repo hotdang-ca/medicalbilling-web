@@ -184,7 +184,6 @@ export const ApiController = {
       return parsedApiResponse;
     }).catch(handleApiError);
   },
-
   addLocation: (name, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/`;
 
@@ -226,7 +225,7 @@ export const ApiController = {
       return parsedApiResponse;
     }).catch(handleApiError);
   },
-  postLocationReport: (token, report) => {
+  postPayrollReport: (token, newPayrollReport) => {
     const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/reports`;
     const options = {
       method: 'post',
@@ -236,7 +235,26 @@ export const ApiController = {
         'content-type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify(report),
+      body: JSON.stringify(newPayrollReport),
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
+    }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
+      return parsedApiResponse;
+    }).catch(handleApiError);
+  },
+  listPayrollReports: (token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/reports`;
+    const options = {
+      method: 'get',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
     };
     return fetch(URL, options)
     .then((apiResponse) => {
@@ -393,28 +411,6 @@ export const ApiController = {
     }).catch(handleApiError);
   },
 
-  postClinicReport: (token, newPayrollReport) => {
-    const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/reports`;
-    const options = {
-      method: 'post',
-      mode: 'cors',
-      headers: {
-        'user-agent': 'medicalbilling-web',
-        'content-type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify(newPayrollReport),
-    };
-
-    return fetch(URL, options)
-    .then((apiResponse) => {
-      return parsedResponseForErrors(apiResponse);
-    }).then((parsedApiResponse) => {
-      throwIfUnauthorized(parsedApiResponse);
-      return parsedApiResponse;
-    }).catch(handleApiError);
-  },
-
   updateClinicReport: (id, token, updateObject) => {
     const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/${updateObject.id}/report`;
 
@@ -458,7 +454,6 @@ export const ApiController = {
       return parsedApiResponse;
     }).catch(handleApiError);
   },
-
   listReports: (token) => {
     const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/`;
     const options = {
@@ -478,7 +473,6 @@ export const ApiController = {
       return parsedApiResponse;
     }).catch(handleApiError);
   },
-
   updateReport: (id, token, updatedObject) => {
     const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/${id}`;
 
@@ -491,6 +485,28 @@ export const ApiController = {
         'Authorization': `Bearer ${token}`,
       },
       body: JSON.stringify(updatedObject),
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch(handleApiError);
+  },
+
+  email: (emailPayload, token) => {
+    const URL = `${BASE_URL}/reports/email`;
+
+    const options = {
+      method: 'POST',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(emailPayload),
     };
 
     return fetch(URL, options)

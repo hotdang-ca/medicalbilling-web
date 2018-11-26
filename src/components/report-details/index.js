@@ -19,8 +19,9 @@ export class ReportDetails extends React.Component {
 
     this.state = {
       doctorReportLoading: false,
+      payrollReportLoading: false,
       doctorButtonString: props.copiedDoctorValues ? 'Already copied to Doctor Report' : 'Copy to Doctor Report',
-      payrollReportButtonString: 'Copy to Clinic Payroll Report',
+      payrollReportButtonString: props.copiedPayrollValues ? 'Already copied to Payroll Report' : 'Copy to Clinic Payroll Report',
       doctors: [],
     };
   }
@@ -132,7 +133,7 @@ export class ReportDetails extends React.Component {
       const token = Utils.restoreJwtToken();
 
       try {
-        const result = await ApiController.postClinicReport(token, newPayrollReport);
+        const result = await ApiController.postPayrollReport(token, newPayrollReport);
 
         reportsGenerated += 1;
         if (reportsGenerated === Object.keys(report).length) {

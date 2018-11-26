@@ -1,5 +1,7 @@
 import React from 'react';
-import { Button } from 'semantic-ui-react';
+import ReactDOMServer from 'react-dom/server';
+
+import { Button, Dropdown } from 'semantic-ui-react';
 import moment from 'moment';
 
 import { ApiController } from '../../utils/api';
@@ -12,6 +14,7 @@ const DATE_FORMAT = "MMM D";
 
 const TASKS = {
   ViewClinicReports: 'select-clinic-reports',
+  ViewPayrollReports: 'select-payroll-reports',
   ViewDoctors: 'select-doctor',
   ViewDoctorReports: 'select-doctor-reports',
   ViewDoctorHistoricalReport: 'doctor-historical-report',
@@ -22,16 +25,21 @@ export class AdminReportsScreen extends React.Component {
     super(props);
     this.state = {
       reports: [],
+      isMailing: false,
+      payrollReports: [],
+      doctorReports: [],
+      locations: [],
       currentDoctorName: undefined,
       viewingReport: undefined,
       currentTask: TASKS.ViewClinicReports,
     }
   }
 
-  componentDidMount() {
-    this._fetchClinicReports();
-    this._fetchDoctors();
-    this._fetchLocations();
+  async componentDidMount() {
+    await this._fetchLocations();
+    await this._fetchDoctors();
+    await this._fetchClinicReports();
+    await this._fetchPayrollReports();
   }
 
   _handlePayrollReport = async (doctorId, locationId, payableDate, payableAmount) => {
@@ -48,7 +56,7 @@ export class AdminReportsScreen extends React.Component {
     };
 
     try {
-      const result = await ApiController.postLocationReport(Utils.restoreJwtToken(), newPayrollReport);
+      const result = await ApiController.postPayrollReport(Utils.restoreJwtToken(), newPayrollReport);
       console.log('result', result);
     } catch (e) {
       // maybe clear some settings, too...
@@ -83,6 +91,20 @@ export class AdminReportsScreen extends React.Component {
       });
     } catch (e) {
       // maybe clear some settings, too...
+      if (e.code === 403) {
+        window.alert("You've been signed out due to inactivity.");
+        this.props.history.push('/login');
+      }
+    }
+  }
+
+  _fetchPayrollReports = async () => {
+    try {
+      const { payrollReports } = await ApiController.listPayrollReports(Utils.restoreJwtToken());
+      this.setState({
+        payrollReports,
+      });
+    } catch (e) {
       if (e.code === 403) {
         window.alert("You've been signed out due to inactivity.");
         this.props.history.push('/login');
@@ -347,6 +369,155 @@ export class AdminReportsScreen extends React.Component {
     );
   }
 
+  _renderPeriodEndingPicker = (reports) => {
+    if (!this.state.selectedLocation) {
+      return null;
+    }
+
+    let uniqueDates = [];
+
+    reports.filter((report) => {
+      return report.clinic === this.state.selectedLocation;
+    })
+    .forEach((report) => {
+      const { reportDate } = report;
+      if (!uniqueDates.includes(reportDate)) {
+        uniqueDates.push(reportDate);
+      };
+
+    });
+
+    const options = uniqueDates.map((date) => {
+      return {
+        text: moment(date * 1000).format(DATE_FORMAT),
+        value: date,
+      }
+    });
+
+    const values = [
+      { text: ' --select a period ending date-- ', value: '' },
+      ...options,
+    ];
+
+    return (
+      <Dropdown
+        selection
+        options={values}
+        defaultValue={values[0] && values[0].value}
+        onChange={(e, { value }) => this.setState({ selectedPeriodEnding: value })}
+      />
+    );
+  }
+
+  _renderLocationPicker = (locations) => {
+    const options = locations.map((location) => {
+      const locationObject = this.props.locations && this.props.locations.find((loc) => {
+        return loc.id === location.id;
+      });
+
+      if (locationObject) {
+        const locationValue = { text: locationObject.name, value: locationObject.id };
+        return locationValue;
+      } else {
+        return { text: '', value: '' };
+      }
+    });
+
+
+    const values = [
+      { text: ' -- select a location -- ', value: '' },
+      ...options,
+    ];
+
+
+    return (
+      <Dropdown
+        selection
+        options={values}
+        defaultValue={values[0] && values[0].value}
+        onChange={(e, { value }) => this.setState({ selectedLocation: value, selectedPeriodEnding: undefined })}
+      />
+    );
+  }
+
+  _renderPayrollReport = (clinicId, periodEnding) => {
+    if (!clinicId || !periodEnding) {
+      return null;
+    }
+
+    const reports = this.state.payrollReports
+    .filter((report) => report.clinic === clinicId)
+    .filter((report) => report.reportDate === periodEnding)
+    .map((report) => (
+      <div
+        key={report.id}
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          border: '1px solid #afafaf',
+        }}
+      >
+        <div>
+          {this.state.doctors.find((doctor) => doctor.id === report.doctor).firstName || '' }
+          &nbsp;{this.state.doctors.find((doctor) => doctor.id === report.doctor).lastName || '' }
+        </div>
+        <div>
+          ${report.doctorAmount.toFixed(2)}
+        </div>
+      </div>
+    ));
+
+    return (
+      <div>
+        <h4>Report at {this.props.locations.find((loc) => loc.id === clinicId).name} ending {moment(periodEnding * 1000).format(DATE_FORMAT)}:</h4>
+        {reports}
+      </div>
+    );
+  }
+
+  _renderPayrollReportSelector = (reports) => {
+    const reportJsx = this._renderPayrollReport(this.state.selectedLocation, this.state.selectedPeriodEnding);
+
+    return (
+      <div>
+        <h4>First, select clinic</h4>
+          { this._renderLocationPicker(this.props.locations) }
+        <h4>Then, select period ending date</h4>
+          { this._renderPeriodEndingPicker(this.state.payrollReports)}
+
+        { this.state.selectedPeriodEnding &&
+        <div>
+          <div
+            style={{ margin: '8px 0', padding: 16, backgroundColor: '#efefef', border: '1px solid #0a0a0a' }}
+          >
+            { reportJsx }
+          </div>
+
+          <Button
+              primary
+              loading={this.state.isMailing}
+              onClick={async () => {
+                this.setState({ isMailing: true });
+                const response = await ApiController
+                  .email({
+                    to: 'james@hotdang.ca,ruheen.aziz@gmail.com',
+                    from: 'james@hotdang.ca',
+                    subject: 'Clinic Payroll Report',
+                    htmlContent: ReactDOMServer.renderToStaticMarkup(reportJsx),
+                  }, Utils.restoreJwtToken());
+
+                this.setState({ isMailing: false });
+              }}
+            >
+              Email Payroll Report
+            </Button>
+          </div>
+        }
+      </div>
+    );
+  }
+
   _renderDoctorReport = (report) => {
     return (
       <div>
@@ -379,18 +550,18 @@ export class AdminReportsScreen extends React.Component {
       <div>
       <div>Select Report Type</div>
       <div>
-        <Button primary onClick={() => this.setState({ viewingReport: false, currentTask: TASKS.ViewClinicReports })}>Clinic Reports</Button>
+        <Button basic onClick={() => this.setState({ viewingReport: false, currentTask: TASKS.ViewClinicReports })}>Clinic Reports</Button>
 
-        <Button primary onClick={() => this.setState({ viewingReport: false, currentTask: TASKS.ViewDoctors })}>Doctor Earnings Reports</Button>
+        <Button basic onClick={() => this.setState({ viewingReport: false, currentTask: TASKS.ViewDoctors })}>Doctor Earnings Reports</Button>
 
-        <Button primary disabled={true} onClick={() => this.setState({ })}>Payroll Report</Button>
+        <Button basic onClick={() => this.setState({ viewingReport: false, currentTask: TASKS.ViewPayrollReports })}>Payroll Report</Button>
       </div>
       </div>
     )
   }
 
   render() {
-    const { reports, doctors, currentDoctor, viewingReport, currentTask, doctorReports } = this.state;
+    const { reports, doctors, currentDoctor, viewingReport, currentTask, doctorReports, payrollReports } = this.state;
     const { locations } = this.props;
     if (viewingReport && currentTask === TASKS.ViewClinicReports) {
       const location = locations.find((loc) => viewingReport.location === loc.id);
@@ -404,6 +575,7 @@ export class AdminReportsScreen extends React.Component {
             report={viewingReport.report}
             reportId={viewingReport.id}
             copiedDoctorValues={viewingReport.copiedDoctorValues}
+            copiedPayrollValues={viewingReport.copiedPayrollValues}
             location={location}
             onCloseClicked={() => this.setState({ viewingReport: undefined })}
           />
@@ -442,6 +614,14 @@ export class AdminReportsScreen extends React.Component {
             <h3>Historical Report</h3>
             { this._renderReportSelector() }
             { this._renderDoctorHistoricalReport(viewingReport) }
+          </div>
+        )
+      } else if (currentTask === TASKS.ViewPayrollReports) {
+        return (
+          <div style={{ width: '100%' }}>
+            <h3>Payroll Reports</h3>
+            { this._renderReportSelector() }
+            { this._renderPayrollReportSelector(payrollReports) }
           </div>
         )
       }
