@@ -168,6 +168,7 @@ export class ReportDetails extends React.Component {
           from={from}
           to={to}
           user={user}
+          history={this.props.history}
         />
       </div>
     )

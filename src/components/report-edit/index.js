@@ -82,7 +82,7 @@ export class ReportEdit extends React.Component {
             this.setState({
               isPostingReport: false,
             }, () => {
-              // this.props.history.push('/dashboard/admin/reports');
+              this.props.history.push('/dashboard/admin/reports');
             });
           } catch (e) {
             // maybe clear some settings, too...

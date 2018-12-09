@@ -572,6 +572,7 @@ export class AdminReportsScreen extends React.Component {
           { this._renderReportSelector() }
           <ReportDetails
             from={viewingReport.from}
+            history={this.props.history}
             to={viewingReport.to}
             report={viewingReport.report}
             reportId={viewingReport.id}

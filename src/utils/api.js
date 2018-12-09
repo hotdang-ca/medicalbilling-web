@@ -12,6 +12,8 @@ const ENDPOINT_REPORTS = 'reports';
 const handleApiError = (apiError) => {
   const error = new Error(apiError.message);
   error.code = apiError.code;
+
+  console.log('error', apiError);
   throw error;
 };
 
@@ -457,20 +459,22 @@ export const ApiController = {
   editReport: (token, report) => {
     const { reportId } = report;
     const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/${reportId}`;
+    const body = JSON.stringify(report);
 
     const options = {
-      method: 'put',
+      method: 'PATCH',
       mode: 'cors',
       headers: {
         'user-agent': 'medicalbilling-web',
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify(report),
+      body,
     };
 
     return fetch(URL, options)
       .then((apiResponse) => {
+        console.log(apiResponse);
         return parsedResponseForErrors(apiResponse);
       }).then((parsedApiResponse) => {
         throwIfUnauthorized(parsedApiResponse);
