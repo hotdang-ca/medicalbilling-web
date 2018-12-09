@@ -115,6 +115,10 @@ export class ReportEdit extends React.Component {
         />
 
         <h3>Total: {`${this.state.totalString}`}</h3>
+
+        <Button
+          onClick={() => this.props.onBackClicked()}
+        >Back</Button>
         { this._renderSaveButton() }
       </div>
     )

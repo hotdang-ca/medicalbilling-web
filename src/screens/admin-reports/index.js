@@ -191,6 +191,15 @@ export class AdminReportsScreen extends React.Component {
         doctorReports.length > 0 &&
           <p style={{ textAlign: 'center' }}>
             <Button
+              onClick={() => {
+                this.setState({
+                  viewingReport: false,
+                  currentTask: TASKS.ViewDoctors,
+                });
+              }}
+            >Back</Button>
+
+            <Button
               primary
               onClick={() => {
                 this.setState({
@@ -288,25 +297,30 @@ export class AdminReportsScreen extends React.Component {
     let privatePay = 0;
     let invoice = 0;
 
-    report.lineItems.forEach((item, idx) => {
-      const itemKey = Object.keys(item)[0];
-      switch (itemKey) {
-        case 'wcbCheque':
-        case 'wcbDirect':
-          wcbTotal += parseFloat(item[itemKey]);
-          break;
-        case 'mhscDirect':
-          mhscTotal += parseFloat(item[itemKey]);
-          break;
-        case 'cash':
-        case 'card':
-        case 'cheque':
-        case 'other':
-        case 'misc':
-          privatePay += parseFloat(item[itemKey]);
-          break;
-      }
-    });
+    if (report && report.lineItems) {
+      report.lineItems.forEach((item, idx) => {
+        const itemKey = Object.keys(item)[0];
+        switch (itemKey) {
+          case 'wcbCheque':
+          case 'wcbDirect':
+            wcbTotal += parseFloat(item[itemKey]);
+            break;
+          case 'mhscDirect':
+            mhscTotal += parseFloat(item[itemKey]);
+            break;
+          case 'cash':
+          case 'card':
+          case 'cheque':
+          case 'other':
+          case 'misc':
+            privatePay += parseFloat(item[itemKey]);
+            break;
+        }
+      });
+    } else {
+      alert("There is a problem with this report.");
+      return <div></div>
+    }
 
     const locationName = this._locationName(report.clinic);
     // console.log('report', report);
@@ -359,8 +373,22 @@ export class AdminReportsScreen extends React.Component {
           </div>
         </div>
 
+        {
+          this.state.currentTask !== TASKS.ViewDoctorHistoricalReport &&
+
+          <Button
+            onClick={() => this.setState({
+              currentTask: TASKS.ViewDoctorReports,
+              viewingReport: false,
+            })}
+          >Back</Button>
+        }
+
         <Button
-          onClick={() => this._handlePayrollReport(report.doctor, report.clinic, report.reportDate, report.doctorAmount)}
+          onClick={() => {
+            // this._handlePayrollReport(report.doctor, report.clinic, report.reportDate, report.doctorAmount)
+            alert("You should use the bulk copy instead.");
+          }}
           primary
         >
           Copy to Payroll Report
@@ -445,7 +473,6 @@ export class AdminReportsScreen extends React.Component {
       return null;
     }
 
-    debugger;
     const reports = this.state.payrollReports
     .filter((report) => report.clinic === clinicId)
     .filter((report) => report.reportDate === periodEnding)
@@ -614,6 +641,13 @@ export class AdminReportsScreen extends React.Component {
         return (
           <div style={{width: '100%'}}>
             <h3>Historical Report</h3>
+            <Button
+              onClick={() => this.setState({
+                currentTask: TASKS.ViewDoctorReports,
+                viewingReport: false,
+              })}
+            >Back</Button>
+
             { this._renderReportSelector() }
             { this._renderDoctorHistoricalReport(viewingReport) }
           </div>

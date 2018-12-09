@@ -169,6 +169,7 @@ export class ReportDetails extends React.Component {
           to={to}
           user={user}
           history={this.props.history}
+          onBackClicked={() => this.setState({ isEditing: false })}
         />
       </div>
     )
