@@ -349,13 +349,13 @@ export class AdminReportsScreen extends React.Component {
           </div>
 
           <div className="line-item">
-            <div className="line-item-caption">Clinic Amount</div>
-            <div className="line-item-content">$ { report.clinicAmount.toFixed(2) }</div>
+            <div className="line-item-caption">Physician Amount</div>
+            <div className="line-item-content">$ { report.doctorAmount.toFixed(2) }</div>
           </div>
 
           <div className="line-item">
-            <div className="line-item-caption">Physician Amount</div>
-            <div className="line-item-content">$ { report.doctorAmount.toFixed(2) }</div>
+            <div className="line-item-caption">Clinic Amount</div>
+            <div className="line-item-content">$ { report.clinicAmount.toFixed(2) }</div>
           </div>
         </div>
 
