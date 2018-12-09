@@ -167,7 +167,7 @@ export class ReportGenerator extends React.Component {
 
       return (
         <div key={key} className="doctor-card">
-          <div><h4 alt={`${doctor.id}`}>Dr. { doctor.firstName } { doctor.lastName }</h4></div>
+          <div><h4 alt={`${doctor.id}`}>{ doctor.firstName } { doctor.lastName }</h4></div>
           <div />
           <div>
             $ <input
