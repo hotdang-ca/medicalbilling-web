@@ -31,6 +31,7 @@ export class ReportGenerator extends React.Component {
       const doctorResult = await ApiController.listDoctors(token);
 
       if (!doctorResult || typeof doctorResult.doctors === 'undefined') {
+        window.alert('no doctors.');
         return;
       }
 
@@ -46,8 +47,11 @@ export class ReportGenerator extends React.Component {
         };
       });
 
+      console.log('initial report', initialReport);
+      console.log('report data', this.props.reportData);
+
       this.setState({
-        values: initialReport,
+        values: this.props.reportData || initialReport,
         doctors: filteredDoctors,
       });
     } catch (e) {
@@ -204,6 +208,7 @@ export class ReportGenerator extends React.Component {
           <div>
             $ <input
                 placeholder="WCB Cheque"
+                alt="WCB Cheque"
                 value={this.state.values[key] && this.state.values[key].wcbCheque}
                 ref={(elem) => this.wcbChequeInput = elem}
                 onChange={(e) => {

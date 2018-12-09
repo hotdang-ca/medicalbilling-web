@@ -3,6 +3,8 @@ import React from 'react';
 import moment from 'moment';
 import { Accordion, Button } from 'semantic-ui-react';
 
+import { ReportEdit } from '../';
+
 import Utils from '../../utils';
 import { ApiController } from '../../utils/api';
 
@@ -23,6 +25,7 @@ export class ReportDetails extends React.Component {
       doctorButtonString: props.copiedDoctorValues ? 'Already copied to Doctor Report' : 'Copy to Doctor Report',
       payrollReportButtonString: props.copiedPayrollValues ? 'Already copied to Payroll Report' : 'Copy to Clinic Payroll Report',
       doctors: [],
+      isEditing: false,
     };
   }
 
@@ -153,9 +156,30 @@ export class ReportDetails extends React.Component {
     });
   }
 
+  _renderEdit = () => {
+    const { from, to, report, location, reportId, user } = this.props;
+
+    return (
+      <div className="summary-wrapper">
+        <ReportEdit
+          location={location}
+          report={report}
+          reportId={reportId}
+          from={from}
+          to={to}
+          user={user}
+        />
+      </div>
+    )
+  }
+
   render() {
     const { from, to, report, location, onCloseClicked } = this.props;
     let grandTotal = 0;
+
+    if (this.state.isEditing) {
+      return this._renderEdit();
+    }
 
     return (
       <div className="summary-wrapper">
@@ -221,7 +245,21 @@ export class ReportDetails extends React.Component {
             </span>
           </div>
           <div className="non-printable" style={{ marginTop: 32 }}>
-            <p><Button primary size="large" onClick={() => window.print()}>Print</Button></p>
+            <p>
+              <Button
+                primary
+                size="large"
+                onClick={() => window.print()}
+              >
+                Print
+              </Button>
+
+              <Button
+                primary
+                size="large"
+                onClick={() => this.setState({ isEditing: true })}
+              >Edit</Button>
+            </p>
             <p>
               <Button
                 primary

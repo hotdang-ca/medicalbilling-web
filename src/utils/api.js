@@ -454,6 +454,30 @@ export const ApiController = {
       return parsedApiResponse;
     }).catch(handleApiError);
   },
+  editReport: (token, report) => {
+    const { reportId } = report;
+    const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/${reportId}`;
+
+    const options = {
+      method: 'put',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(report),
+    };
+
+    return fetch(URL, options)
+      .then((apiResponse) => {
+        return parsedResponseForErrors(apiResponse);
+      }).then((parsedApiResponse) => {
+        throwIfUnauthorized(parsedApiResponse);
+        return parsedApiResponse;
+      }).catch(handleApiError);
+  },
+
   listReports: (token) => {
     const URL = `${BASE_URL}/${ENDPOINT_REPORTS}/`;
     const options = {

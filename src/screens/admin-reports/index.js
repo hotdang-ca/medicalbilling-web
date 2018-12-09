@@ -147,7 +147,7 @@ export class AdminReportsScreen extends React.Component {
 
   _renderClinicReportsTable = (reports) => {
     if (reports && reports.length === 0 || !reports) {
-      return <div>No Clinic Reports</div>
+      return <div>Loading...</div>
     }
 
     return (
@@ -445,6 +445,7 @@ export class AdminReportsScreen extends React.Component {
       return null;
     }
 
+    debugger;
     const reports = this.state.payrollReports
     .filter((report) => report.clinic === clinicId)
     .filter((report) => report.reportDate === periodEnding)
