@@ -50,7 +50,7 @@ export class ReportDetails extends React.Component {
       const doctor = doctors.find((doc) => doc.id === doctorKey);
 
       Object.keys(thisReport).forEach((reportKey) => {
-        if (reportKey !== 'doctorName' && reportKey !== 'doctorId') {
+        if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
           total += parseFloat(thisReport[reportKey]);
           lineItems.push({
             [reportKey]: thisReport[reportKey]
@@ -121,7 +121,7 @@ export class ReportDetails extends React.Component {
       const doctor = doctors.find((doc) => doc.id === doctorKey);
 
       Object.keys(thisReport).forEach((reportKey) => {
-        if (reportKey !== 'doctorName' && reportKey !== 'doctorId') {
+        if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
           total += parseFloat(thisReport[reportKey]);
         }
       });
@@ -199,8 +199,10 @@ export class ReportDetails extends React.Component {
               let doctorTotal = 0;
 
               Object.keys(report[reportKey]).forEach((itemKey) => {
-                if (itemKey !== 'doctorName' && itemKey !== 'doctorId') {
-                  doctorTotal += parseFloat(report[reportKey][itemKey]);
+                if (report[reportKey][itemKey] !== '' && itemKey !== 'doctorName' && itemKey !== 'doctorId') {
+                  if (!isNaN(report[reportKey][itemKey])) {
+                    doctorTotal += parseFloat(report[reportKey][itemKey]);
+                  }
                 }
               });
               grandTotal += doctorTotal;
@@ -223,7 +225,7 @@ export class ReportDetails extends React.Component {
                   <Accordion.Content active>
                     {
                       Object.keys(report[reportKey]).map((lineItem) => {
-                        return (lineItem !== 'doctorName' && lineItem !== 'doctorId') && (
+                        return (report[reportKey][lineItem] !== '' && lineItem !== 'doctorName' && lineItem !== 'doctorId') && (
                           <div key={`${doctorId}_${lineItem}`} style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
                             <span><strong>{lineItem}</strong>:&nbsp;</span>
                             <span>${ parseFloat(report[reportKey][lineItem]).toFixed(2) }</span>
