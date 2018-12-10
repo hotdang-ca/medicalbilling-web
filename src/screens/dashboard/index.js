@@ -20,6 +20,7 @@ class DashboardScreenComponent extends React.Component {
       locations: [],
 
       isLocationsModalOpen: {},
+      isPhysicianNameModalOpen: {},
       isPhysicianLocationsModalOpen: {},
       isPhysicianCommissionModalOpen: {},
       newUserLocations: undefined,
@@ -669,6 +670,128 @@ class DashboardScreenComponent extends React.Component {
                   }
                 </List.Content>
                 <div style={{ width: '50%', textAlign: 'right' }}>
+                  <Modal
+                   onClose={() => {
+                     this.setState({
+                      isPhysicianNameModalOpen: false,
+                      editingDoctor: undefined,
+                      editDoctorFirstName: undefined,
+                      editDoctorLastName: undefined,
+                     }, () => {
+                      this._fetchPhysicians();
+                     });
+                   }}
+                  open={this.state.isPhysicianNameModalOpen[key]}
+                  trigger={
+                    <Button
+                      color="blue"
+                      size="mini"
+                      onClick={() => {
+                        this.setState({
+                          isPhysicianNameModalOpen: {
+                            ...this.state.isPhysicianNameModalOpen,
+                            [key]: true,
+                          },
+                          editingDoctor: doctor,
+                        });
+                      }}
+                    >Edit Name</Button>
+                  }
+                  >
+                    <Modal.Header>Edit Physician: {this.state.editingDoctor && this.state.editingDoctor.firstName} {this.state.editingDoctor && this.state.editingDoctor.lastName}</Modal.Header>
+                    <Modal.Content>
+
+                      <Input
+                        fluid
+                        placeholder="Title &amp; First Name"
+                        value={this.state.editingDoctor && this.state.editingDoctor.firstName}
+                        onChange={(e, v) => {
+                          const { value: firstName } = v;
+                          this.setState({
+                            editingDoctor: {
+                              ...this.state.editingDoctor,
+                              firstName,
+                            },
+                          });
+                        }}
+                      />
+
+                      <Input
+                        fluid
+                        value={this.state.editingDoctor && this.state.editingDoctor.lastName}
+                        placeholder="Surname"
+                        onChange={(e, v) => {
+                          const { value: lastName } = v;
+
+                          this.setState({
+                            editingDoctor: {
+                              ...this.state.editingDoctor,
+                              lastName,
+                            },
+                          });
+                        }}
+                      />
+
+                      <Divider />
+                      <Modal.Actions>
+                        <Button
+                          negative
+                          onClick={() => {
+                            this.setState({
+                              isPhysicianNameModalOpen: {
+                                ...this.state.isPhysicianNameModalOpen,
+                                [key]: false,
+                              },
+                              editingDoctor: undefined,
+                            }, () => {
+                              this._fetchPhysicians();
+                            });
+                          }}
+                        >
+                          Cancel
+                        </Button>
+
+                        <Button
+                          positive
+                          labelPosition='right'
+                          icon='checkmark'
+                          loading={this.state.isLoading}
+                          content='Save'
+                          onClick={async () => {
+                            //
+                            const doctorObject = this.state.editingDoctor || {};
+
+                            this.setState({
+                              isLoading: true,
+                            });
+
+                            try {
+                              const result = await ApiController.updateDoctor(Utils.restoreJwtToken(), doctorObject);
+
+                              this.setState({
+                                isLoading: false,
+                                isPhysicianNameModalOpen: {
+                                  ...this.state.isPhysicianNameModalOpen,
+                                  [key]: !result.success,
+                                },
+                                newUserLocations: undefined,
+                                editingDoctor: undefined,
+                              }, () => {
+                                this._fetchPhysicians();
+                              });
+                            } catch (e) {
+                              // maybe clear some settings, too...
+                              if (e.code === 403) {
+                                window.alert("You've been signed out due to inactivity.");
+                                this.props.history.push('/login');
+                              }
+                            }
+                          }}
+                        >Edit Name</Button>
+                      </Modal.Actions>
+                    </Modal.Content>
+                  </Modal>
+
                   <Modal
                     onClose={() => {
                       this.setState({
