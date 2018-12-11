@@ -383,16 +383,6 @@ export class AdminReportsScreen extends React.Component {
             })}
           >Back</Button>
         }
-
-        <Button
-          onClick={() => {
-            // this._handlePayrollReport(report.doctor, report.clinic, report.reportDate, report.doctorAmount)
-            alert("You should use the bulk copy instead.");
-          }}
-          primary
-        >
-          Copy to Payroll Report
-        </Button>
       </div>
     );
   }
@@ -607,6 +597,10 @@ export class AdminReportsScreen extends React.Component {
             copiedPayrollValues={viewingReport.copiedPayrollValues}
             location={location}
             onCloseClicked={() => this.setState({ viewingReport: undefined })}
+            onReportsGenerated={async () => {
+              await this._fetchClinicReports();
+              await this._fetchPayrollReports();
+            }}
           />
         </div>
       );

@@ -22,8 +22,9 @@ export class ReportDetails extends React.Component {
     this.state = {
       doctorReportLoading: false,
       payrollReportLoading: false,
-      doctorButtonString: props.copiedDoctorValues ? 'Already copied to Doctor Report' : 'Copy to Doctor Report',
-      payrollReportButtonString: props.copiedPayrollValues ? 'Already copied to Payroll Report' : 'Copy to Clinic Payroll Report',
+      copiedDoctorValues: false,
+      copiedPayrollValues: false,
+      reportButtonString: (props.copiedDoctorValues || props.copiedPayrollValues) ? 'Already copied reports' : 'Copy to other reports',
       doctors: [],
       isEditing: false,
     };
@@ -79,7 +80,6 @@ export class ReportDetails extends React.Component {
 
           this.setState({
             doctorReportLoading: false,
-            doctorButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : '' } exported!`
           });
         }
       } catch (e) {
@@ -144,7 +144,6 @@ export class ReportDetails extends React.Component {
 
           this.setState({
             payrollReportLoading: false,
-            payrollReportButtonString: `${reportsGenerated} report${(reportsGenerated === 0 || reportsGenerated > 1) ? 's' : '' } exported!`
           });
         }
       } catch (e) {
@@ -153,6 +152,17 @@ export class ReportDetails extends React.Component {
           this.props.history.push('/login');
         }
       }
+    });
+  }
+
+  _handleGenerateNewReports = async () => {
+    await Promise.all([this._handleNewDoctorReport(), this._handleNewPayrollReport()]);
+
+    this.props.onReportsGenerated();
+    this.setState({
+      reportButtonString: "Reports copied!",
+      copiedDoctorValues: true,
+      copiedPayrollValues: true,
     });
   }
 
@@ -261,28 +271,19 @@ export class ReportDetails extends React.Component {
               <Button
                 primary
                 size="large"
+                disabled={(this.state.copiedDoctorValues && this.state.copiedPayrollValues) || this.props.copiedDoctorValues || this.props.copiedPayrollValues}
                 onClick={() => this.setState({ isEditing: true })}
-              >Edit</Button>
+              >{ ((this.state.copiedDoctorValues && this.state.copiedPayrollValues) || this.props.copiedDoctorValues || this.props.copiedPayrollValues) ? 'Cannot edit' : 'Edit'}</Button>
             </p>
             <p>
               <Button
                 primary
-                disabled={this.props.copiedDoctorValues}
-                loading={this.state.doctorReportLoading}
+                disabled={(this.state.copiedDoctorValues && this.state.copiedPayrollValues) || this.props.copiedDoctorValues || this.props.copiedPayrollValues}
+                loading={this.state.doctorReportLoading || this.state.payrollReportLoading}
                 size="large"
-                onClick={this._handleNewDoctorReport}
+                onClick={this._handleGenerateNewReports}
               >
-                { this.state.doctorButtonString }
-              </Button>
-
-              <Button
-                primary
-                size="large"
-                loading={this.state.payrollReportLoading}
-                disabled={this.props.copiedPayrollValues}
-                onClick={this._handleNewPayrollReport}
-              >
-                { this.state.payrollReportButtonString}
+                { this.state.reportButtonString }
               </Button>
             </p>
             <Button size="mini" onClick={onCloseClicked}>Close</Button>
