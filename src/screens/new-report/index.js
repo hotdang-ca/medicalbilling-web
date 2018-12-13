@@ -143,6 +143,9 @@ class NewReportScreenComponent extends React.Component {
                 format="LL"
                 formatDate={formatDate}
                 parseDate={parseDate}
+                inputProps={{
+                  readOnly: true,
+                }}
                 dayPickerProps={{
                   selectedDays: [from, { from, to }],
                   disabledDays: { after: to },
@@ -160,9 +163,12 @@ class NewReportScreenComponent extends React.Component {
                   value={to}
                   placeholder="To"
                   format="LL"
+                  inputProps={{
+                    readOnly: true,
+                  }}
                   formatDate={formatDate}
                   parseDate={parseDate}
-                  dayPickerProps={{
+                    dayPickerProps={{
                     selectedDays: [from, { from, to }],
                     disabledDays: { before: from },
                     modifiers,
