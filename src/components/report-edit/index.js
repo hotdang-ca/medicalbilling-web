@@ -106,6 +106,7 @@ export class ReportEdit extends React.Component {
         <ReportGenerator
           reportData={this.props.report}
           location={this.props.location.id}
+          history={this.props.history}
           onChange={(report) => {
             this.setState({
               report,
