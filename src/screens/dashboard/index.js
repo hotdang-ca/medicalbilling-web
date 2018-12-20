@@ -417,7 +417,9 @@ class DashboardScreenComponent extends React.Component {
   }
 
   _onNewPhysicianClicked = async () => {
-    const { newPhysicianFirstName, newPhysicianLastName, newPhysicianLocation, newPhysicianPercentage } = this.state;
+    const { newPhysicianFirstName, newPhysicianLastName, newPhysicianLocation, newPhysicianPercentage, newPhysicianEmail } = this.state;
+
+    debugger;
 
     this.setState({
       errorMessage: undefined,
@@ -430,6 +432,7 @@ class DashboardScreenComponent extends React.Component {
         newPhysicianLastName,
         newPhysicianLocation,
         newPhysicianPercentage,
+        newPhysicianEmail,
         Utils.restoreJwtToken(),
       );
 
@@ -441,6 +444,8 @@ class DashboardScreenComponent extends React.Component {
         this.newDoctorFirstnameInput.inputRef.value = '';
         this.newDoctorLastnameInput.inputRef.value = '';
         this.newDoctorPercentage.inputRef.value = '';
+        this.newDoctorEmailInput.inputRef.value = '';
+
       } else {
         errorMessage = newPhysician ? newPhysician.message : 'Something went wrong.';
       }
@@ -454,6 +459,7 @@ class DashboardScreenComponent extends React.Component {
         newPhysicianLastName: successMessage ? undefined : newPhysicianLastName,
         newPhysicianLocation: successMessage ? undefined : newPhysicianLocation,
         newPhysicianPercentage: successMessage ? undefined : newPhysicianPercentage,
+        newPhysicianEmail: successMessage ? undefined : newPhysicianEmail,
       });
     } catch (e) {
       // maybe clear some settings, too...
@@ -490,6 +496,14 @@ class DashboardScreenComponent extends React.Component {
             ref={(elem) => this.newDoctorLastnameInput = elem }
             onChange={(e, v) => this.setState({ newPhysicianLastName: v.value })}
             placeholder="Last name"
+          />
+
+          <Input
+            fluid
+            type="email"
+            ref={(elem) => this.newDoctorEmailInput = elem }
+            onChange={(e, v) => this.setState({ newPhysicianEmail: v.value })}
+            placeholder="Email Address"
           />
 
           <br />
@@ -550,7 +564,16 @@ class DashboardScreenComponent extends React.Component {
                 key={key}
               >
                 <List.Content style={{ width: '100%' }}>
-                  <List.Header>{ doctor.firstName } { doctor.lastName }</List.Header>
+                  <List.Header>
+                    { doctor.firstName } { doctor.lastName }
+                    { doctor.email &&
+                      <span>&nbsp;
+                        (<a
+                          href={`mailto:${doctor.email}`}
+                        >{ doctor.email }</a>
+                        )
+                      </span> }
+                  </List.Header>
                   <span>
                     <strong>Location: </strong>
                     {
@@ -727,6 +750,23 @@ class DashboardScreenComponent extends React.Component {
                             editingDoctor: {
                               ...this.state.editingDoctor,
                               lastName,
+                            },
+                          });
+                        }}
+                      />
+
+                      <Input
+                        fluid
+                        type="email"
+                        value={this.state.editingDoctor && this.state.editingDoctor.email}
+                        placeholder="Email Address"
+                        onChange={(e, v) => {
+                          const { value: email } = v;
+
+                          this.setState({
+                            editingDoctor: {
+                              ...this.state.editingDoctor,
+                              email,
                             },
                           });
                         }}
