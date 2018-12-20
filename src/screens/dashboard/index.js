@@ -419,8 +419,6 @@ class DashboardScreenComponent extends React.Component {
   _onNewPhysicianClicked = async () => {
     const { newPhysicianFirstName, newPhysicianLastName, newPhysicianLocation, newPhysicianPercentage, newPhysicianEmail } = this.state;
 
-    debugger;
-
     this.setState({
       errorMessage: undefined,
       isLoading: true,
