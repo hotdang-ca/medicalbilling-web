@@ -286,8 +286,15 @@ export const ApiController = {
       return parsedApiResponse;
     }).catch(handleApiError);
   },
-  addDoctor: (firstName, lastName, location, percentage, token) => {
+  addDoctor: (firstName, lastName, location, percentage, email, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/`;
+    const body = JSON.stringify({
+      firstName,
+      lastName,
+      location,
+      percentage,
+      email,
+    });
 
     const options = {
       method: 'post',
@@ -297,12 +304,7 @@ export const ApiController = {
         'content-type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify({
-        firstName,
-        lastName,
-        location,
-        percentage,
-      }),
+      body,
     };
 
     return fetch(URL, options)
