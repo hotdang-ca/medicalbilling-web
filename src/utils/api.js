@@ -436,7 +436,30 @@ export const ApiController = {
       return parsedApiResponse;
     }).catch(handleApiError);
   },
+  setNewDoctorPassword: (doctorId, newPassword) => {
+    // no token required
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${doctorId}/new-password`;
+    const existingDoctor = {
+      password: newPassword,
+    };
 
+    const options = {
+      method: 'PATCH',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(existingDoctor),
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
+    }).then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch(handleApiError);
+  },
   updateClinicReport: (id, token, updateObject) => {
     const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/${updateObject.id}/report`;
 

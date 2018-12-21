@@ -1,7 +1,16 @@
 import React, { Component } from 'react';
-import { Redirect, Switch, BrowserRouter as Router, Route } from 'react-router-dom';
+import {
+  Redirect,
+  Switch,
+  BrowserRouter as Router,
+  Route,
+} from 'react-router-dom';
 
-import { LoginScreen, DashboardScreen } from './screens';
+import {
+  LoginScreen,
+  DashboardScreen,
+  DoctorZoneScreen,
+} from './screens';
 
 import { TopRightBranding } from './components';
 import Utils from './utils';
@@ -38,6 +47,14 @@ class App extends Component {
         {...props}
       />
     );
+  }
+
+  _renderDoctorZoneRoute = (props) => {
+    return (
+      <DoctorZoneScreen
+        {...props}
+      />
+    )
   }
 
   _renderLoginRoute = (props) => {
@@ -84,6 +101,11 @@ class App extends Component {
               exact
               path="/logout"
               render={() => this._renderSignout() }
+            />
+
+            <Route
+              path="/doctor-zone/:action"
+              render={() => this._renderDoctorZoneRoute() }
             />
 
             <Route
