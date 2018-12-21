@@ -10,11 +10,14 @@ const ENDPOINT_DOCTORS = 'doctors';
 const ENDPOINT_REPORTS = 'reports';
 
 const handleApiError = (apiError) => {
-  const error = new Error(apiError.message);
-  error.code = apiError.code;
-
-  console.log('error', apiError);
-  throw error;
+  try {
+    const error = new Error(apiError.message);
+    error.code = apiError.code;
+    console.log('error', apiError);
+    throw error;
+  } catch (e) {
+    console.log('Tried to handle error, but failed. Error: ', e);
+  }
 };
 
 const parsedResponseForErrors = (apiResponse) => {
@@ -314,8 +317,8 @@ export const ApiController = {
       return parsedApiResult;
     }).catch(handleApiError);
   },
-  updateDoctor: (token, newDoctorObject) => {
-    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${newDoctorObject.id}`;
+  updateDoctor: (token, existingDoctor) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${existingDoctor.id}`;
 
     const options = {
       method: 'PATCH',
@@ -325,7 +328,7 @@ export const ApiController = {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify(newDoctorObject),
+      body: JSON.stringify(existingDoctor),
     };
 
     return fetch(URL, options)
@@ -406,6 +409,25 @@ export const ApiController = {
       body: JSON.stringify(newDoctorReport),
     };
 
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
+    }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
+      return parsedApiResponse;
+    }).catch(handleApiError);
+  },
+  resetDoctorPassword: (doctorId, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${doctorId}/password-reset`;
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
     return fetch(URL, options)
     .then((apiResponse) => {
       return parsedResponseForErrors(apiResponse);

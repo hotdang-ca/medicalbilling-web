@@ -690,7 +690,7 @@ class DashboardScreenComponent extends React.Component {
                       </span>
                   }
                 </List.Content>
-                <div style={{ width: '50%', textAlign: 'right' }}>
+                <div style={{ width: '100%', textAlign: 'right' }}>
                   <Modal
                    onClose={() => {
                      this.setState({
@@ -962,6 +962,28 @@ class DashboardScreenComponent extends React.Component {
                     </Modal.Content>
                   </Modal>
 
+                  {
+                    doctor.email &&
+                    <Button
+                      size="mini"
+                      color="orange"
+                      loading={this.state.isResettingDoctorPassword}
+                      onClick={async () => {
+                        this.setState({
+                          isResettingDoctorPassword: true,
+                        });
+
+                        await ApiController.resetDoctorPassword(doctor.id, Utils.restoreJwtToken());
+                        this._fetchPhysicians();
+
+                        this.setState({
+                          isResettingDoctorPassword: false,
+                        }, () => {
+                          window.alert(`${doctor.firstName} ${doctor.lastName}'s password has been reset, and they have been notified via email.`);
+                        });
+                      }}
+                    >Reset Password</Button>
+                  }
                   <Button
                     size="mini"
                     negative
