@@ -1,0 +1,25 @@
+
+.action-container {
+  margin: 0 32px;
+}
+
+button {
+  margin: 16px 0 !important;
+}
+
+.password-reset-container {
+  height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.password-reset-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.password-reset-form > div {
+  display: flex;
+  flex-direction: column;
+}
