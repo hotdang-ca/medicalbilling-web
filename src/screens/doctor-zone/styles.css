@@ -7,19 +7,19 @@ button {
   margin: 16px 0 !important;
 }
 
-.password-reset-container {
+.password-reset-container, .doctor-signin-container {
   height: 80vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.password-reset-form {
+.password-reset-form, .doctor-signin-form {
   display: flex;
   flex-direction: column;
 }
 
-.password-reset-form > div {
+.password-reset-form > div, .doctor-signin-form > div {
   display: flex;
   flex-direction: column;
 }

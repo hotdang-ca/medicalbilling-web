@@ -22,9 +22,8 @@ class LoginScreenComponent extends React.Component {
     const token = Utils.restoreJwtToken();
     if (token) {
       // change state
-      const { sub } = Utils.parseJwtToken(token);
-
       try {
+        const { sub } = Utils.parseJwtToken(token);
         const user = await ApiController.getUser(sub, token);
         if (user) {
           // as good as authenticated

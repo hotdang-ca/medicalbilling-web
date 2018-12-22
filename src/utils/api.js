@@ -460,6 +460,30 @@ export const ApiController = {
       return parsedApiResult;
     }).catch(handleApiError);
   },
+  signinDoctor: (email, password) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/signin`;
+    const options = {
+      method: 'post',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ email, password }),
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      console.log('res', apiResponse);
+      return apiResponse.json();
+    })
+    .then((parsedApiResult) => {
+      return parsedApiResult;
+    }).catch((err) => {
+      console.log('api error', err);
+      return { error: err };
+    });
+  },
   updateClinicReport: (id, token, updateObject) => {
     const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/${updateObject.id}/report`;
 
