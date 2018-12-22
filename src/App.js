@@ -109,6 +109,12 @@ class App extends Component {
             />
 
             <Route
+              exact
+              path="/doctor-zone"
+              render={() => this._renderDoctorZoneRoute() }
+            />
+
+            <Route
               render={() => this._renderNoMatch() }
             />
           </Switch>
