@@ -1,14 +1,12 @@
 import React from 'react';
-import { withRouter } from 'react-router-dom';
+import { withRouter, Link } from 'react-router-dom';
 import moment from 'moment';
 import { Button, Form, Input, Message } from 'semantic-ui-react';
 
 import { ApiController } from '../../utils/api';
 import Utils from '../../utils';
-
-
 import './styles.css';
-import MomentLocaleUtils from 'react-day-picker/lib/src/addons/MomentLocaleUtils';
+
 const TASKS = {
   /**
    * Doctor responding to password reset email
@@ -41,6 +39,11 @@ class DoctorZoneComponent extends React.Component {
        * Current task in this screen
        */
       task: undefined,
+
+      /**
+       * A list of clinics for various things
+       */
+      clinics: undefined,
 
       /**
        * DoctorId provided by the URL, usable only by reset password
@@ -124,6 +127,7 @@ class DoctorZoneComponent extends React.Component {
         this.setState({
           task: TASKS.Dashboard,
         });
+        break;
       default:
         this.setState({
           task: TASKS.Dashboard,
@@ -309,6 +313,13 @@ class DoctorZoneComponent extends React.Component {
         }
 
         const token = Utils.restoreDoctorJwtToken();
+        if (!token || token === "undefined") {
+          console.log("There's a problem with your login.");
+          return (<div>
+            You seem to have been signed out. Login <Link to="/doctor-zone/signin" onClick={() => this.setState({ task: TASKS.SignIn })}>here</Link>.
+          </div>);
+        }
+
         const tokenObject = Utils.parseJwtToken(token);
         if (!this.state.doctorReports) { // or the reports are empty
           // doctorId = 0;
@@ -405,24 +416,39 @@ class DoctorZoneComponent extends React.Component {
               >
                 Back
               </Button>
-            </div>)
-          };
+            </div>
+          );
+        }
 
-          return (
-            <div className="viewing-report-container">
-              { this._renderReportRow(viewingReport)}
-            </div>);
+        if (!this.state.clinics) {
+          ApiController.listLocations(Utils.restoreDoctorJwtToken()).then((locations) => {
+            const { clinics } = locations;
+            this.setState({
+              clinics,
+            });
+
+          }).catch((err) => {
+            console.log('Api Error', err);
+          });
+        }
+
+        return (
+          <div className="viewing-report-container">
+            { this._renderReportRow(viewingReport, this.state.clinics)}
+          </div>);
         break;
+
       default:
         return (<div>Nothing to do here, yet...</div>);
     }
   }
 
-  _renderReportRow = (report) => {
+  _renderReportRow = (report, locations) => {
     let wcbTotal = 0;
     let mhscTotal = 0;
     let privatePay = 0;
     let invoice = 0;
+    let locationId = report.clinic;
 
     if (report && report.lineItems) {
       report.lineItems.forEach((item, idx) => {
@@ -446,11 +472,20 @@ class DoctorZoneComponent extends React.Component {
       });
     } else {
       alert("There is a problem with this report.");
-      return <div></div>
+      return <div>problem</div>
     }
 
-    // const locationName = this._locationName(report.clinic);
-    // console.log('report', report);
+    let locationName = '';
+    if (locations) {
+      const location = locations.filter((location) => {
+        return location.id === locationId
+      });
+
+      if (location && location.length === 1) {
+        locationName = location[0].name;
+      }
+    }
+
     return (
       <div>
         <p>
@@ -459,9 +494,7 @@ class DoctorZoneComponent extends React.Component {
         </p>
         <p>
           <strong>Location:</strong>
-          {
-            // locationName
-          }
+          { locationName }
         </p>
         <div className="line-items">
           <div className="line-item">
