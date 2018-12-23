@@ -1,7 +1,7 @@
 import React from 'react';
 import { withRouter, Link } from 'react-router-dom';
 import moment from 'moment';
-import { Button, Form, Input, Message } from 'semantic-ui-react';
+import { Button, Form, Input, Message, Loader } from 'semantic-ui-react';
 
 import { ApiController } from '../../utils/api';
 import Utils from '../../utils';
@@ -95,10 +95,13 @@ class DoctorZoneComponent extends React.Component {
         task: TASKS.Dashboard,
       });
     } else {
-      this.props.history.push('/doctor-zone/signin');
-      this.setState({
-        task: TASKS.SignIn,
-      });
+      // except if we are resetting password
+      if (this.state.task !== TASKS.PasswordReset) {
+        this.props.history.push('/doctor-zone/signin');
+        this.setState({
+          task: TASKS.SignIn,
+        });
+      }
     }
   }
 
@@ -201,6 +204,7 @@ class DoctorZoneComponent extends React.Component {
                       <Message positive>
                         <Message.Header>Notice:</Message.Header>
                         <p>{this.state.message}</p>
+                        { this.state.jsx }
                       </Message>
                   }
                   <strong>Please set a new password:</strong>
@@ -238,6 +242,24 @@ class DoctorZoneComponent extends React.Component {
                     this.setState({
                       isResettingPassword: false,
                       message: 'Password reset!',
+                      jsx: (
+                          <Button
+                            primary
+                            onClick={() => {
+                              this.setState({
+                                task: TASKS.SignIn,
+
+                                signinEmail: undefined,
+                                signinPassword: undefined,
+                                newPassword: undefined,
+                                passwordConfirm: undefined,
+                                message: undefined,
+                                jsx: undefined,
+                              });
+                              this.props.history.push('/doctor-zone/signin');
+                            }}
+                          >Proceed to Sign In</Button>
+                      ),
                     });
                   }}
                 >
@@ -268,8 +290,10 @@ class DoctorZoneComponent extends React.Component {
 
                   <strong>Email Address</strong>
                   <Input
+                    id="email"
                     placeholder="Email Address"
                     type="email"
+                    defaultValue=''
                     onChange={(e, v) => this.setState({
                       signinEmail: v.value,
                     })}
@@ -279,8 +303,10 @@ class DoctorZoneComponent extends React.Component {
                 <div>
                   <strong>Password</strong>
                   <Input
+                    id="password"
                     placeholder="Password"
                     type="password"
+                    defaultValue=''
                     onChange={(e, v) => this.setState({
                       signinPassword: v.value,
                     })}
@@ -379,7 +405,10 @@ class DoctorZoneComponent extends React.Component {
         const { doctor } = this.state;
 
         if (!doctor || !this.state.doctorReports) {
-          return <div>loading...</div>;
+          return <div>
+            <div><Loader active inline /><br/>Loading...</div>
+            <p>Trouble? Try <a href="" onClick={() => { window.location.reload(); }}>reloading</a>, or <a href="/doctor-zone/signin" onClick={() => {this.setState({ task: TASKS.SignIn })}}>signing in</a> again.</p>
+          </div>;
           // And maybe offer the chance to reload...
         }
         return (
