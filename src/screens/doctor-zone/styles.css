@@ -30,3 +30,17 @@ button {
   flex-direction: column;
   justify-content: center;
 }
+
+@media only print {
+  .doctor-card-wrapper {
+    flex-direction: column;
+  }
+
+  .doctor-card-wrapper > div {
+    width: 100vw;
+  }
+
+  button {
+    display: none;
+  }
+}

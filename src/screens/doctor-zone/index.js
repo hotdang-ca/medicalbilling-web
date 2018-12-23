@@ -27,6 +27,11 @@ const TASKS = {
    * Doctor viewing an individual report
    */
   ViewReport: 'view-report',
+
+  /**
+   * Viewing a list of reports
+   */
+  ViewAllReports: 'view-all-reports',
 };
 
 const DATE_FORMAT = "MMM D";
@@ -354,9 +359,9 @@ class DoctorZoneComponent extends React.Component {
           });
         }
 
-        const { doctor, doctorReports } = this.state;
+        const { doctor } = this.state;
 
-        if (!doctor || !doctorReports) {
+        if (!doctor || !this.state.doctorReports) {
           return <div>loading...</div>;
           // And maybe offer the chance to reload...
         }
@@ -364,14 +369,31 @@ class DoctorZoneComponent extends React.Component {
           <div>
             <h3>{doctor.firstName} {doctor.lastName} Reports</h3>
 
+            <div>
+              <Button
+                negative
+              > Sign Out
+              </Button>&nbsp;
+              <Button
+                primary
+                onClick={() => {
+                  this.setState({
+                    task: TASKS.ViewAllReports,
+                  });
+                }}
+              >
+                View Historical Report
+              </Button>
+            </div>
+
             {
-              doctorReports.length === 0
+              this.state.doctorReports.length === 0
               ? <span>No reports</span>
-              : <span>{doctorReports.length} report{doctorReports.length > 1 ? 's' : ''}</span>
+              : <span>{this.state.doctorReports.length} report{this.state.doctorReports.length > 1 ? 's' : ''}</span>
             }
 
             {
-              doctorReports
+              this.state.doctorReports
                 .sort((a,b) => a.reportDate > b.reportDate)
                 .map((doctorReport, idx) => {
                   return (
@@ -435,9 +457,43 @@ class DoctorZoneComponent extends React.Component {
         return (
           <div className="viewing-report-container">
             { this._renderReportRow(viewingReport, this.state.clinics)}
+
+            <Button
+              onClick={() => this.setState({
+                task: TASKS.Dashboard,
+                viewingReport: undefined,
+              })}
+            >
+              Back
+            </Button>
           </div>);
         break;
 
+      case TASKS.ViewAllReports:
+        return (
+          <div style={{width: '100%'}}>
+            <h3>Historical Report</h3>
+
+            <Button
+              onClick={() => this.setState({
+                task: TASKS.Dashboard,
+              })}
+            >Back</Button>
+            <div className="doctor-historical-report-entries doctor-card-wrapper">
+              {
+                this.state.doctorReports.sort((a, b) => {
+                  return a.reportDate < b.reportDate;
+                }).map((thisReport) => {
+                  return this._renderReportRow(thisReport);
+                })
+              }
+            </div>
+            <Button
+              primary
+              onClick={() => window.print()}
+            >Print</Button>
+          </div>
+        )
       default:
         return (<div>Nothing to do here, yet...</div>);
     }
@@ -533,15 +589,6 @@ class DoctorZoneComponent extends React.Component {
             <div className="line-item-content">$ { report.clinicAmount.toFixed(2) }</div>
           </div>
         </div>
-
-        <Button
-          onClick={() => this.setState({
-            task: TASKS.Dashboard,
-            viewingReport: undefined,
-          })}
-        >
-          Back
-        </Button>
       </div>
     );
   }
