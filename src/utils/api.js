@@ -289,6 +289,25 @@ export const ApiController = {
       return parsedApiResponse;
     }).catch(handleApiError);
   },
+  getDoctorByEmail: (email, token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/byEmail/${email}`;
+    const options = {
+      method: 'get',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
+    }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
+      return parsedApiResponse;
+    }).catch(handleApiError);
+  },
   addDoctor: (firstName, lastName, location, percentage, email, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/`;
     const body = JSON.stringify({
@@ -461,7 +480,7 @@ export const ApiController = {
     }).catch(handleApiError);
   },
   signinDoctor: (email, password) => {
-    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/signin`;
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${ENDPOINT_SIGN_IN}`;
     const options = {
       method: 'post',
       mode: 'cors',

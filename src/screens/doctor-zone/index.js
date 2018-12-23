@@ -1,9 +1,11 @@
 import React from 'react';
 import { withRouter } from 'react-router-dom';
-
+import moment from 'moment';
 import { Button, Form, Input, Message } from 'semantic-ui-react';
+
 import { ApiController } from '../../utils/api';
 import Utils from '../../utils';
+
 
 import './styles.css';
 import MomentLocaleUtils from 'react-day-picker/lib/src/addons/MomentLocaleUtils';
@@ -22,8 +24,14 @@ const TASKS = {
    * Doctor Dashboard
    */
   Dashboard: 'dashboard',
+
+  /**
+   * Doctor viewing an individual report
+   */
+  ViewReport: 'view-report',
 };
 
+const DATE_FORMAT = "MMM D";
 class DoctorZoneComponent extends React.Component {
   constructor(props) {
     super(props);
@@ -35,9 +43,19 @@ class DoctorZoneComponent extends React.Component {
       task: undefined,
 
       /**
-       * DoctorId provided by the URL
+       * DoctorId provided by the URL, usable only by reset password
        */
       doctorId: undefined,
+
+      /**
+       * Array of reports for this doctor
+       */
+      doctorReports: undefined,
+
+      /**
+       * The detailed doctor object
+       */
+      doctor: undefined,
 
       /**
        * Any top messages we want to show
@@ -290,16 +308,209 @@ class DoctorZoneComponent extends React.Component {
           return (<div>Sign-in expired. <a href="/doctor-zone/signin/">Sign In Again</a></div>);
         }
 
+        const token = Utils.restoreDoctorJwtToken();
+        const tokenObject = Utils.parseJwtToken(token);
+        if (!this.state.doctorReports) { // or the reports are empty
+          // doctorId = 0;
+          ApiController.getDoctorByEmail(tokenObject.sub, token)
+          .then((doctorObject) => {
+            if (doctorObject && doctorObject.doctor && doctorObject.doctor.length > 0) {
+              let { doctor } = doctorObject;
+              doctor = doctor[0]; // so fucked up... mongo...
+              ApiController.listDoctorReports(doctor.id, token).then((doctorReportsArray) => {
+
+                this.setState({
+                  doctorReports: doctorReportsArray.doctorReports,
+                  doctor,
+                });
+              }).catch((err) => {
+                console.log(err);
+                this.setState({
+                  doctorReports: [''],
+                });
+              });
+            } else {
+              this.setState({
+                doctorReports: [''],
+              });
+            }
+          })
+          .catch((err) => {
+            console.log('error', err);
+            this.setState({
+              doctorReports: [''],
+            });
+          });
+        }
+
+        const { doctor, doctorReports } = this.state;
+
+        if (!doctor || !doctorReports) {
+          return <div>loading...</div>;
+          // And maybe offer the chance to reload...
+        }
         return (
           <div>
-            Welcome to the Doctor Zone!
+            <h3>{doctor.firstName} {doctor.lastName} Reports</h3>
+
+            {
+              doctorReports.length === 0
+              ? <span>No reports</span>
+              : <span>{doctorReports.length} report{doctorReports.length > 1 ? 's' : ''}</span>
+            }
+
+            {
+              doctorReports
+                .sort((a,b) => a.reportDate > b.reportDate)
+                .map((doctorReport, idx) => {
+                  return (
+                    <div key={idx} className="report-item">
+                      <div>
+                        <strong>Report Date:</strong>
+                        { moment(doctorReport.reportDate * 1000).format(DATE_FORMAT) }
+                        <br/>
+                        <strong>Amount: </strong>
+                        {(doctorReport.total - doctorReport.clinicAmount).toLocaleString('en-US', { style: 'currency', currency: 'USD', })}<br/>
+                      </div>
+
+                      <div>
+                        <Button
+                          primary
+                          onClick={async () => this.setState({
+                            task: TASKS.ViewReport,
+                            viewingReport: doctorReport,
+                          })}
+                        >View Report
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })
+            }
           </div>
         );
         break;
 
+      case TASKS.ViewReport:
+        const { viewingReport } = this.state;
+        if (!viewingReport) {
+          return (
+            <div className="viewing-report-container">
+              <h3>Error viewing report</h3>
+              <Button
+                onClick={() => this.setState({
+                  task: TASKS.Dashboard,
+                  viewingReport: undefined,
+                })}
+              >
+                Back
+              </Button>
+            </div>)
+          };
+
+          return (
+            <div className="viewing-report-container">
+              { this._renderReportRow(viewingReport)}
+            </div>);
+        break;
       default:
         return (<div>Nothing to do here, yet...</div>);
     }
+  }
+
+  _renderReportRow = (report) => {
+    let wcbTotal = 0;
+    let mhscTotal = 0;
+    let privatePay = 0;
+    let invoice = 0;
+
+    if (report && report.lineItems) {
+      report.lineItems.forEach((item, idx) => {
+        const itemKey = Object.keys(item)[0];
+        switch (itemKey) {
+          case 'wcbCheque':
+          case 'wcbDirect':
+            wcbTotal += parseFloat(item[itemKey]);
+            break;
+          case 'mhscDirect':
+            mhscTotal += parseFloat(item[itemKey]);
+            break;
+          case 'cash':
+          case 'card':
+          case 'cheque':
+          case 'other':
+          case 'misc':
+            privatePay += parseFloat(item[itemKey]);
+            break;
+        }
+      });
+    } else {
+      alert("There is a problem with this report.");
+      return <div></div>
+    }
+
+    // const locationName = this._locationName(report.clinic);
+    // console.log('report', report);
+    return (
+      <div>
+        <p>
+          <strong>Date of Payment:</strong>
+          { moment(report.reportDate * 1000).format(DATE_FORMAT) }
+        </p>
+        <p>
+          <strong>Location:</strong>
+          {
+            // locationName
+          }
+        </p>
+        <div className="line-items">
+          <div className="line-item">
+            <div className="line-item-caption">MHSC:</div>
+            <div className="line-item-content">$ { mhscTotal.toFixed(2) }</div>
+          </div>
+
+          <div className="line-item">
+            <div className="line-item-caption">WCB:</div>
+            <div className="line-item-content">$ { wcbTotal.toFixed(2) }</div>
+          </div>
+
+          <div className="line-item">
+            <div className="line-item-caption">Private Pay:</div>
+            <div className="line-item-content">$ { privatePay.toFixed(2) }</div>
+          </div>
+
+          <div className="line-item">
+            <div className="line-item-caption">Invoice:</div>
+            <div className="line-item-content">$ { invoice.toFixed(2) }</div>
+          </div>
+
+          <hr/>
+          <div className="line-item">
+            <div className="line-item-caption">TOTAL:</div>
+            <div className="line-item-content">$ { report.total.toFixed(2) }</div>
+          </div>
+
+          <div className="line-item">
+            <div className="line-item-caption">Physician Amount</div>
+            <div className="line-item-content">$ { report.doctorAmount.toFixed(2) }</div>
+          </div>
+
+          <div className="line-item">
+            <div className="line-item-caption">Clinic Amount</div>
+            <div className="line-item-content">$ { report.clinicAmount.toFixed(2) }</div>
+          </div>
+        </div>
+
+        <Button
+          onClick={() => this.setState({
+            task: TASKS.Dashboard,
+            viewingReport: undefined,
+          })}
+        >
+          Back
+        </Button>
+      </div>
+    );
   }
 
   render() {
