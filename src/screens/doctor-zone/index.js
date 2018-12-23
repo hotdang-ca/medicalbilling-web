@@ -6,6 +6,7 @@ import { Button, Form, Input, Message } from 'semantic-ui-react';
 import { ApiController } from '../../utils/api';
 import Utils from '../../utils';
 import './styles.css';
+import { isUndefined } from 'util';
 
 const TASKS = {
   /**
@@ -140,6 +141,22 @@ class DoctorZoneComponent extends React.Component {
     }
   }
 
+  _signOut = () => {
+    Utils.destroyJwtToken(true);
+
+    this.setState({
+      task: TASKS.SignIn,
+      doctor: undefined,
+      signinEmail: undefined,
+      signinPassword: undefined,
+      doctorReport: undefined,
+      clinic: undefined,
+      message: undefined,
+    });
+
+    this.props.history.push('/doctor-zone');
+  }
+
   _isPasswordGood = () => {
     const { newPassword, passwordConfirm } = this.state;
 
@@ -149,7 +166,7 @@ class DoctorZoneComponent extends React.Component {
   }
 
   _handleLoggedIn = (doctor, token) => {
-    Utils.storeDoctorJwtToken(token);
+    Utils.storeJwtToken(token, true);
 
     this.setState({
       message: "Sign in successful. Redirecting..."
@@ -164,7 +181,7 @@ class DoctorZoneComponent extends React.Component {
   }
 
   _isAuthorized = () => {
-    const token = Utils.restoreDoctorJwtToken();
+    const token = Utils.restoreJwtToken(true);
 
     console.log('token', token);
     return !!token;
@@ -317,7 +334,7 @@ class DoctorZoneComponent extends React.Component {
           return (<div>Sign-in expired. <a href="/doctor-zone/signin/">Sign In Again</a></div>);
         }
 
-        const token = Utils.restoreDoctorJwtToken();
+        const token = Utils.restoreJwtToken(true);
         if (!token || token === "undefined") {
           console.log("There's a problem with your login.");
           return (<div>
@@ -372,6 +389,7 @@ class DoctorZoneComponent extends React.Component {
             <div>
               <Button
                 negative
+                onClick={() => this._signOut()}
               > Sign Out
               </Button>&nbsp;
               <Button
@@ -443,7 +461,7 @@ class DoctorZoneComponent extends React.Component {
         }
 
         if (!this.state.clinics) {
-          ApiController.listLocations(Utils.restoreDoctorJwtToken()).then((locations) => {
+          ApiController.listLocations(Utils.restoreJwtToken(true)).then((locations) => {
             const { clinics } = locations;
             this.setState({
               clinics,
