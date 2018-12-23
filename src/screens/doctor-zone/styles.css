@@ -23,3 +23,24 @@ button {
   display: flex;
   flex-direction: column;
 }
+
+.viewing-report-container {
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media only print {
+  .doctor-card-wrapper {
+    flex-direction: column;
+  }
+
+  .doctor-card-wrapper > div {
+    width: 100vw;
+  }
+
+  button {
+    display: none;
+  }
+}
