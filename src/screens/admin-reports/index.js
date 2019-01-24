@@ -153,7 +153,7 @@ export class AdminReportsScreen extends React.Component {
     return (
       <div className="report-items">
       {
-        reports.sort((a,b) => a.from > b.from).map((report, idx) => {
+        reports.sort((a, b) => a.to > b.to ? -1 : 1).map((report, idx) => {
           return (
             <div key={idx} className="report-item">
               <div>
@@ -161,7 +161,7 @@ export class AdminReportsScreen extends React.Component {
                 { moment(report.from * 1000).format(DATE_FORMAT) }
                 -
                 { moment(report.to * 1000).format(DATE_FORMAT) }<br/>
-                <strong>User: </strong> { report.user }<br/>
+                <strong>Created by: </strong> { report.user }<br/>
                 <strong>Location:</strong> { this._locationName(report.location) }
               </div>
               <div>
@@ -180,7 +180,7 @@ export class AdminReportsScreen extends React.Component {
     );
   }
 
-  _renderDoctorReportsTable = (doctorReports) => {
+  _renderDoctorReportsTable = (doctorReports, locations) => {
     if (doctorReports.length === 0) {
       return <div>No Doctor Reports</div>
     }
@@ -214,14 +214,24 @@ export class AdminReportsScreen extends React.Component {
       }
 
       {
-        doctorReports.sort((a,b) => a.reportDate > b.reportDate).map((doctorReport, idx) => {
+        doctorReports.sort((a,b) => a.reportDate < b.reportDate ? 1 : -1).map((doctorReport, idx) => {
           return (
             <div key={idx} className="report-item">
               <div>
                 <strong>Doctor: </strong>
                 {this.state.currentDoctorName}<br/>
                 <strong>Report Date:</strong>
-                { moment(doctorReport.reportDate * 1000).format(DATE_FORMAT) }
+                {
+                  doctorReport.reportFrom &&
+                    moment(doctorReport.reportFrom * 1000).format(DATE_FORMAT)
+                } - &nbsp;
+                { moment(doctorReport.reportDate * 1000).format(DATE_FORMAT) }<br/>
+                <strong>Clinic:</strong>
+                {
+                  locations &&
+                  locations.length > 0
+                  && locations.find((clinic) => clinic.id === doctorReport.clinic).name
+                }
                 <br/>
               </div>
               <div>
@@ -327,7 +337,15 @@ export class AdminReportsScreen extends React.Component {
     return (
       <div>
         <p>
-          <strong>Date of Payment:</strong>
+          {
+            report.reportFrom &&
+              <span>
+                <strong>Period From: </strong>
+                { moment(report.reportFrom * 1000).format(DATE_FORMAT) }
+                <br/>
+              </span>
+          }
+          <strong>Period Ending: </strong>
           { moment(report.reportDate * 1000).format(DATE_FORMAT) }
         </p>
         <p>
@@ -393,24 +411,26 @@ export class AdminReportsScreen extends React.Component {
     }
 
     let uniqueDates = [];
+    const filteredReports = this.state.selectedLocation === 'all'
+      ? reports
+      : reports.filter((report) => {
+          return report.clinic === this.state.selectedLocation;
+        });
 
-    reports.filter((report) => {
-      return report.clinic === this.state.selectedLocation;
-    })
-    .forEach((report) => {
+    filteredReports.forEach((report) => {
       const { reportDate } = report;
       if (!uniqueDates.includes(reportDate)) {
         uniqueDates.push(reportDate);
       };
-
     });
-
-    const options = uniqueDates.map((date) => {
-      return {
-        text: moment(date * 1000).format(DATE_FORMAT),
-        value: date,
-      }
-    });
+debugger;
+    const options = uniqueDates
+      .map((date) => {
+        return {
+          text: moment(date * 1000).format(DATE_FORMAT),
+          value: date,
+        }
+      }).sort((a, b) => a.value > b.value ? -1 : 1);
 
     const values = [
       { text: ' --select a period ending date-- ', value: '' },
@@ -444,6 +464,7 @@ export class AdminReportsScreen extends React.Component {
 
     const values = [
       { text: ' -- select a location -- ', value: '' },
+      { text: 'All Locations', value: 'all' },
       ...options,
     ];
 
@@ -463,10 +484,15 @@ export class AdminReportsScreen extends React.Component {
       return null;
     }
 
-    const reports = this.state.payrollReports
-    .filter((report) => report.clinic === clinicId)
-    .filter((report) => report.reportDate === periodEnding)
-    .map((report) => (
+    debugger;
+    const reports = clinicId === 'all'
+      ? this.state.payrollReports
+        .filter((report) => report.reportDate === periodEnding)
+      : this.state.payrollReports
+        .filter((report) => report.clinic === clinicId)
+        .filter((report) => report.reportDate === periodEnding);
+
+    const reportCollectionJsx = reports.map((report) => (
       <div
         key={report.id}
         style={{
@@ -477,19 +503,32 @@ export class AdminReportsScreen extends React.Component {
         }}
       >
         <div>
-          {this.state.doctors.find((doctor) => doctor.id === report.doctor).firstName || '' }
-          &nbsp;{this.state.doctors.find((doctor) => doctor.id === report.doctor).lastName || '' }
+          {
+            this.state.doctors.find((doctor) => doctor.id === report.doctor).firstName || ''
+          }
+          &nbsp;
+          {
+            this.state.doctors.find((doctor) => doctor.id === report.doctor).lastName || ''
+          }
         </div>
+        {
+          clinicId === 'all' && // it's an all locations report, so we need the clinic here
+            <div>
+              { this._locationName(report.clinic) }
+            </div>
+        }
         <div>
           ${report.doctorAmount.toFixed(2)}
         </div>
       </div>
     ));
 
+    const location = this.props.locations.find((loc) => loc.id === clinicId);
+
     return (
       <div>
-        <h4>Report at {this.props.locations.find((loc) => loc.id === clinicId).name} ending {moment(periodEnding * 1000).format(DATE_FORMAT)}:</h4>
-        {reports}
+        <h4>Report at {location ? location.name : 'All Locations'} ending {moment(periodEnding * 1000).format(DATE_FORMAT)}:</h4>
+        {reportCollectionJsx}
       </div>
     );
   }
@@ -628,7 +667,7 @@ export class AdminReportsScreen extends React.Component {
           <div style={{ width: '100%'}}>
             <h3>Doctor Reports</h3>
             { this._renderReportSelector() }
-            { this._renderDoctorReportsTable(doctorReports) }
+            { this._renderDoctorReportsTable(doctorReports, locations) }
           </div>
         )
       } else if (currentTask === TASKS.ViewDoctorHistoricalReport) {
