@@ -214,7 +214,7 @@ export class AdminReportsScreen extends React.Component {
       }
 
       {
-        doctorReports.sort((a,b) => a.reportDate > b.reportDate).map((doctorReport, idx) => {
+        doctorReports.sort((a,b) => a.reportDate < b.reportDate ? 1 : -1).map((doctorReport, idx) => {
           return (
             <div key={idx} className="report-item">
               <div>
@@ -337,7 +337,15 @@ export class AdminReportsScreen extends React.Component {
     return (
       <div>
         <p>
-          <strong>Date of Payment:</strong>
+          {
+            report.reportFrom &&
+              <span>
+                <strong>Period From: </strong>
+                { moment(report.reportFrom * 1000).format(DATE_FORMAT) }
+                <br/>
+              </span>
+          }
+          <strong>Period Ending: </strong>
           { moment(report.reportDate * 1000).format(DATE_FORMAT) }
         </p>
         <p>
