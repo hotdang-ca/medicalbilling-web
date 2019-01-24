@@ -153,7 +153,7 @@ export class AdminReportsScreen extends React.Component {
     return (
       <div className="report-items">
       {
-        reports.sort((a,b) => a.from > b.from).map((report, idx) => {
+        reports.sort((a, b) => a.to > b.to ? -1 : 1).map((report, idx) => {
           return (
             <div key={idx} className="report-item">
               <div>
