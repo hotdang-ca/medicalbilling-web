@@ -221,6 +221,10 @@ export class AdminReportsScreen extends React.Component {
                 <strong>Doctor: </strong>
                 {this.state.currentDoctorName}<br/>
                 <strong>Report Date:</strong>
+                {
+                  doctorReport.reportFrom &&
+                    moment(doctorReport.reportFrom * 1000).format(DATE_FORMAT)
+                } - &nbsp;
                 { moment(doctorReport.reportDate * 1000).format(DATE_FORMAT) }<br/>
                 <strong>Clinic:</strong>
                 {
