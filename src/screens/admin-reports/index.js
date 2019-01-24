@@ -161,7 +161,7 @@ export class AdminReportsScreen extends React.Component {
                 { moment(report.from * 1000).format(DATE_FORMAT) }
                 -
                 { moment(report.to * 1000).format(DATE_FORMAT) }<br/>
-                <strong>User: </strong> { report.user }<br/>
+                <strong>Created by: </strong> { report.user }<br/>
                 <strong>Location:</strong> { this._locationName(report.location) }
               </div>
               <div>
