@@ -63,6 +63,7 @@ export class ReportDetails extends React.Component {
         doctor: thisReport.doctorId,
         clinic: location.id,
         reportDate: to,
+        reportFrom: from,
         lineItems,
         total,
         clinicAmount: total * (1 - (doctor.percentage / 100)),
@@ -130,6 +131,7 @@ export class ReportDetails extends React.Component {
         doctor: thisReport.doctorId,
         clinic: location.id,
         reportDate: to,
+        reportFrom: from,
         doctorAmount: total * (doctor.percentage / 100),
       };
 
