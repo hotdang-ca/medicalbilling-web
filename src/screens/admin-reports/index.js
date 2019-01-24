@@ -180,7 +180,7 @@ export class AdminReportsScreen extends React.Component {
     );
   }
 
-  _renderDoctorReportsTable = (doctorReports) => {
+  _renderDoctorReportsTable = (doctorReports, locations) => {
     if (doctorReports.length === 0) {
       return <div>No Doctor Reports</div>
     }
@@ -221,7 +221,13 @@ export class AdminReportsScreen extends React.Component {
                 <strong>Doctor: </strong>
                 {this.state.currentDoctorName}<br/>
                 <strong>Report Date:</strong>
-                { moment(doctorReport.reportDate * 1000).format(DATE_FORMAT) }
+                { moment(doctorReport.reportDate * 1000).format(DATE_FORMAT) }<br/>
+                <strong>Clinic:</strong>
+                {
+                  locations &&
+                  locations.length > 0
+                  && locations.find((clinic) => clinic.id === doctorReport.clinic).name
+                }
                 <br/>
               </div>
               <div>
@@ -628,7 +634,7 @@ export class AdminReportsScreen extends React.Component {
           <div style={{ width: '100%'}}>
             <h3>Doctor Reports</h3>
             { this._renderReportSelector() }
-            { this._renderDoctorReportsTable(doctorReports) }
+            { this._renderDoctorReportsTable(doctorReports, locations) }
           </div>
         )
       } else if (currentTask === TASKS.ViewDoctorHistoricalReport) {
