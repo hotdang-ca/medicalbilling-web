@@ -74,21 +74,24 @@ export class ReportEdit extends React.Component {
 
           try {
             // TODO: this should be a PUT
-            await ApiController.editReport(
+            ApiController.editReport(
               Utils.restoreJwtToken(),
               reportPayload,
-            );
-
-            this.setState({
-              isPostingReport: false,
-            }, () => {
-              this.props.history.push('/dashboard/admin/reports');
+            ).then((result) => {
+              this.setState({
+                isPostingReport: false,
+              }, () => {
+                window.alert('Report Updated.');
+                this.props.history.push('/dashboard/admin/reports');
+              });
             });
           } catch (e) {
             // maybe clear some settings, too...
             if (e.code === 403) {
               window.alert("You've been signed out due to inactivity.");
               this.props.history.push('/login');
+            } else {
+              window.alert(`There was an error: ${e}`);
             }
           }
         }}
