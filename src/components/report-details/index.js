@@ -27,11 +27,35 @@ export class ReportDetails extends React.Component {
       reportButtonString: (props.copiedDoctorValues || props.copiedPayrollValues) ? 'Already copied reports' : 'Copy to other reports',
       doctors: [],
       isEditing: false,
+      isReportButtonDisabled: false,
     };
   }
 
   componentWillMount() {
     this._fetchDoctors();
+
+    let buttonString;
+    let isReportButtonDisabled = false;
+
+    const { props } = this;
+    if (props.copiedDoctorValues && props.copiedPayrollValues) {
+      buttonString = 'Already copied reports';
+      isReportButtonDisabled = true;
+    } else if (!props.copiedDoctorValues && !props.copiedPayrollValues) {
+      buttonString = 'Copy to other reports';
+      isReportButtonDisabled = true;
+    } else if (props.copiedDoctorValues && !props.copiedPayrollValues) {
+      buttonString = 'Copy to Payroll Report';
+      isReportButtonDisabled = false;
+    } else if (!props.copiedDoctorValues && props.copiedPayrollValues) {
+      buttonString = 'Copy to Doctor Report';
+      isReportButtonDisabled = false;
+    }
+
+    this.setState({
+      reportButtonString: buttonString,
+      isReportButtonDisabled,
+    });
   }
 
   _handleNewDoctorReport = async () => {
@@ -81,6 +105,8 @@ export class ReportDetails extends React.Component {
 
           this.setState({
             doctorReportLoading: false,
+            reportButtonString: 'Copied report!',
+            isReportButtonDisabled: true,
           });
         }
       } catch (e) {
@@ -115,44 +141,53 @@ export class ReportDetails extends React.Component {
     const { doctors } = this.state;
 
     let reportsGenerated = 0;
+    let reportsSkipped = 0;
 
     Object.keys(report).forEach(async (doctorKey) => {
       const thisReport = report[doctorKey];
       let total = 0;
       const doctor = doctors.find((doc) => doc.id === doctorKey);
 
-      Object.keys(thisReport).forEach((reportKey) => {
-        if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-          total += parseFloat(thisReport[reportKey]);
+      if (doctor) {
+        Object.keys(thisReport).forEach(async (reportKey) => {
+          if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
+            total += parseFloat(thisReport[reportKey]);
+          }
+        });
+
+        const newPayrollReport = {
+          doctor: thisReport.doctorId,
+          clinic: location.id,
+          reportDate: to,
+          reportFrom: from,
+          doctorAmount: total * ((doctor.percentage || 100) / 100),
+        };
+        console.log('doctor report', newPayrollReport);
+
+        const token = Utils.restoreJwtToken();
+
+        try {
+          const result = await ApiController.postPayrollReport(token, newPayrollReport);
+
+          reportsGenerated += 1;
+          if (reportsGenerated === Object.keys(report).length + reportsSkipped) {
+            const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedPayrollValues: true, });
+
+            this.setState({
+              payrollReportLoading: false,
+              reportButtonString: 'Copied report!',
+              isReportButtonDisabled: true,
+            });
+          }
+        } catch (e) {
+          if (e.code === 403) {
+            window.alert("You've been signed out due to inactivity.");
+            this.props.history.push('/login');
+          }
         }
-      });
-
-      const newPayrollReport = {
-        doctor: thisReport.doctorId,
-        clinic: location.id,
-        reportDate: to,
-        reportFrom: from,
-        doctorAmount: total * (doctor.percentage / 100),
-      };
-
-      const token = Utils.restoreJwtToken();
-
-      try {
-        const result = await ApiController.postPayrollReport(token, newPayrollReport);
-
-        reportsGenerated += 1;
-        if (reportsGenerated === Object.keys(report).length) {
-          const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedPayrollValues: true, });
-
-          this.setState({
-            payrollReportLoading: false,
-          });
-        }
-      } catch (e) {
-        if (e.code === 403) {
-          window.alert("You've been signed out due to inactivity.");
-          this.props.history.push('/login');
-        }
+      } else {
+        // this doctor is mentioned on this report, but didn't earn anything
+        reportsSkipped += 1;
       }
     });
   }
@@ -165,6 +200,7 @@ export class ReportDetails extends React.Component {
       reportButtonString: "Reports copied!",
       copiedDoctorValues: true,
       copiedPayrollValues: true,
+      isReportButtonDisabled: true,
     });
   }
 
@@ -188,11 +224,52 @@ export class ReportDetails extends React.Component {
   }
 
   render() {
-    const { from, to, report, location, onCloseClicked } = this.props;
+    const { from, to, report, location, onCloseClicked, copiedDoctorValues, copiedPayrollValues } = this.props;
+    const { isReportButtonDisabled, reportButtonString, doctorReportLoading, payrollReportLoading } = this.state;
+
     let grandTotal = 0;
 
     if (this.state.isEditing) {
       return this._renderEdit();
+    }
+
+    let buttonJsx;
+    if (copiedPayrollValues && copiedDoctorValues) {
+      buttonJsx = (
+        <Button
+          primary
+          disabled={isReportButtonDisabled}
+          loading={doctorReportLoading || payrollReportLoading}
+          size="large"
+          onClick={this._handleGenerateNewReports}
+        >
+          { reportButtonString }
+        </Button>
+      );
+    } else if (copiedPayrollValues && !copiedDoctorValues) {
+      buttonJsx = (
+        <Button
+          primary
+          disabled={isReportButtonDisabled}
+          loading={doctorReportLoading}
+          size="large"
+          onClick={this._handleNewDoctorReport}
+        >
+          { reportButtonString }
+        </Button>
+      );
+    } else if (!copiedPayrollValues && copiedDoctorValues) {
+      buttonJsx = (
+        <Button
+          primary
+          disabled={isReportButtonDisabled}
+          loading={payrollReportLoading}
+          size="large"
+          onClick={this._handleNewPayrollReport}
+        >
+          { reportButtonString }
+        </Button>
+      );
     }
 
     return (
@@ -278,15 +355,7 @@ export class ReportDetails extends React.Component {
               >{ ((this.state.copiedDoctorValues && this.state.copiedPayrollValues) || this.props.copiedDoctorValues || this.props.copiedPayrollValues) ? 'Cannot edit' : 'Edit'}</Button>
             </p>
             <p>
-              <Button
-                primary
-                disabled={(this.state.copiedDoctorValues && this.state.copiedPayrollValues) || this.props.copiedDoctorValues || this.props.copiedPayrollValues}
-                loading={this.state.doctorReportLoading || this.state.payrollReportLoading}
-                size="large"
-                onClick={this._handleGenerateNewReports}
-              >
-                { this.state.reportButtonString }
-              </Button>
+              { buttonJsx }
             </p>
             <Button size="mini" onClick={onCloseClicked}>Close</Button>
           </div>
