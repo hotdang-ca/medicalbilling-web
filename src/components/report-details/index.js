@@ -141,47 +141,53 @@ export class ReportDetails extends React.Component {
     const { doctors } = this.state;
 
     let reportsGenerated = 0;
+    let reportsSkipped = 0;
 
     Object.keys(report).forEach(async (doctorKey) => {
       const thisReport = report[doctorKey];
       let total = 0;
       const doctor = doctors.find((doc) => doc.id === doctorKey);
 
-      Object.keys(thisReport).forEach((reportKey) => {
-        if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-          total += parseFloat(thisReport[reportKey]);
+      if (doctor) {
+        Object.keys(thisReport).forEach(async (reportKey) => {
+          if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
+            total += parseFloat(thisReport[reportKey]);
+          }
+        });
+
+        const newPayrollReport = {
+          doctor: thisReport.doctorId,
+          clinic: location.id,
+          reportDate: to,
+          reportFrom: from,
+          doctorAmount: total * ((doctor.percentage || 100) / 100),
+        };
+        console.log('doctor report', newPayrollReport);
+
+        const token = Utils.restoreJwtToken();
+
+        try {
+          const result = await ApiController.postPayrollReport(token, newPayrollReport);
+
+          reportsGenerated += 1;
+          if (reportsGenerated === Object.keys(report).length + reportsSkipped) {
+            const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedPayrollValues: true, });
+
+            this.setState({
+              payrollReportLoading: false,
+              reportButtonString: 'Copied report!',
+              isReportButtonDisabled: true,
+            });
+          }
+        } catch (e) {
+          if (e.code === 403) {
+            window.alert("You've been signed out due to inactivity.");
+            this.props.history.push('/login');
+          }
         }
-      });
-
-      debugger;
-      const newPayrollReport = {
-        doctor: thisReport.doctorId,
-        clinic: location.id,
-        reportDate: to,
-        reportFrom: from,
-        doctorAmount: total * (doctor.percentage / 100),
-      };
-
-      const token = Utils.restoreJwtToken();
-
-      try {
-        const result = await ApiController.postPayrollReport(token, newPayrollReport);
-
-        reportsGenerated += 1;
-        if (reportsGenerated === Object.keys(report).length) {
-          const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedPayrollValues: true, });
-
-          this.setState({
-            payrollReportLoading: false,
-            reportButtonString: 'Copied report!',
-            isReportButtonDisabled: true,
-          });
-        }
-      } catch (e) {
-        if (e.code === 403) {
-          window.alert("You've been signed out due to inactivity.");
-          this.props.history.push('/login');
-        }
+      } else {
+        // this doctor is mentioned on this report, but didn't earn anything
+        reportsSkipped += 1;
       }
     });
   }
@@ -265,6 +271,7 @@ export class ReportDetails extends React.Component {
         </Button>
       );
     }
+
     return (
       <div className="summary-wrapper">
         <h3>

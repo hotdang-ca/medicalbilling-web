@@ -423,7 +423,7 @@ export class AdminReportsScreen extends React.Component {
         uniqueDates.push(reportDate);
       };
     });
-debugger;
+
     const options = uniqueDates
       .map((date) => {
         return {
@@ -484,7 +484,6 @@ debugger;
       return null;
     }
 
-    debugger;
     const reports = clinicId === 'all'
       ? this.state.payrollReports
         .filter((report) => report.reportDate === periodEnding)
