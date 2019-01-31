@@ -29,6 +29,7 @@ export class AdminReportsScreen extends React.Component {
       payrollReports: [],
       doctorReports: [],
       locations: [],
+      doctors: [],
       currentDoctorName: undefined,
       viewingReport: undefined,
       currentTask: TASKS.ViewClinicReports,
@@ -491,43 +492,160 @@ export class AdminReportsScreen extends React.Component {
         .filter((report) => report.clinic === clinicId)
         .filter((report) => report.reportDate === periodEnding);
 
-    const reportCollectionJsx = reports.map((report) => (
-      <div
-        key={report.id}
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          border: '1px solid #afafaf',
-        }}
-      >
-        <div>
+    const uniqueDoctors = [];
+    const uniqueClinics = [];
+    const { locations } = this.props;
+
+    let reportTotal = 0;
+    let reportCollectionJsx;
+
+    if (clinicId !== 'all') {
+      reportCollectionJsx = reports.map((report) => (
+        <div
+          key={report.id}
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            border: '1px solid #afafaf',
+          }}
+        >
+          <div>
+            {
+              this.state.doctors.find((doctor) => doctor.id === report.doctor).firstName || ''
+            }
+            &nbsp;
+            {
+              this.state.doctors.find((doctor) => doctor.id === report.doctor).lastName || ''
+            }
+          </div>
           {
-            this.state.doctors.find((doctor) => doctor.id === report.doctor).firstName || ''
+            clinicId === 'all' && // it's an all locations report, so we need the clinic here
+              <div>
+                { this._locationName(report.clinic) }
+              </div>
           }
-          &nbsp;
-          {
-            this.state.doctors.find((doctor) => doctor.id === report.doctor).lastName || ''
-          }
+          <div>
+            ${report.doctorAmount.toFixed(2)}
+          </div>
         </div>
-        {
-          clinicId === 'all' && // it's an all locations report, so we need the clinic here
-            <div>
-              { this._locationName(report.clinic) }
-            </div>
+      ));
+    } else {
+      reports.forEach((report) => {
+        if (!uniqueDoctors.includes(report.doctor)) {
+          uniqueDoctors.push(report.doctor);
         }
-        <div>
-          ${report.doctorAmount.toFixed(2)}
-        </div>
-      </div>
-    ));
+
+        if (!uniqueClinics.includes(report.clinic)) {
+          uniqueClinics.push(report.clinic);
+        }
+      });
+
+      const newReport = {};
+
+      uniqueDoctors.forEach((doctor) => {
+        let doctorTotal = 0;
+
+        newReport[doctor] = {
+          grandTotal: 0,
+        };
+
+        uniqueClinics.forEach((clinic) => {
+          // not the best O, but ... meh
+          reports.forEach((report) => {
+            if (report.clinic === clinic && report.doctor === doctor) {
+              const reportObject = {
+                amount: report.doctorAmount,
+              };
+              // debugger;
+              newReport[doctor][clinic] = reportObject;
+              doctorTotal += report.doctorAmount;
+            }
+          });
+
+          if (
+            newReport[doctor]
+            && newReport[doctor][clinic]
+          ) {
+            newReport[doctor].grandTotal = doctorTotal;
+          }
+        });
+      });
+
+      reportCollectionJsx = Object.keys(newReport).map((key) => {
+        const doctor = newReport[key];
+        reportTotal += doctor.grandTotal;
+
+        const innerJsx = uniqueClinics.map((clinic) => {
+            return (
+              <td key={`${key}_${clinic}`}>
+                $
+                {
+                  doctor[clinic]
+                    ? doctor[clinic].amount.toFixed(2)
+                    : '-'
+                }
+              </td>
+            );
+        });
+
+        return (
+          <tr
+            key={`key`}
+          >
+            <td>
+              { this.state.doctors.find((doc) => doc.id === key).firstName }
+              &nbsp;{ this.state.doctors.find((doc) => doc.id === key).lastName }
+            </td>
+
+            {innerJsx}
+
+            <td key={`${key}_total`}>
+              <strong>${ doctor.grandTotal.toFixed(2) }</strong>
+            </td>
+          </tr>
+        );
+      });
+    }
 
     const location = this.props.locations.find((loc) => loc.id === clinicId);
 
     return (
       <div>
         <h4>Report at {location ? location.name : 'All Locations'} ending {moment(periodEnding * 1000).format(DATE_FORMAT)}:</h4>
-        {reportCollectionJsx}
+
+        {
+          clinicId === 'all'
+          ?
+            <table>
+              <tr>
+                <td>Name</td>
+                {
+                  uniqueClinics.map((clinicId) => {
+                    return (
+                      <td
+                        key={clinicId}
+                      >
+                        { locations.find((loc) => loc.id === clinicId).name }
+                      </td>
+                    )
+                  })
+                }
+                <td>TOTAL</td>
+              </tr>
+              {reportCollectionJsx}
+              <tr>
+                <td><strong>TOTAL</strong></td>
+                {
+                  uniqueClinics.map((clinicId) => {
+                    return (<td>&nbsp;</td>);
+                  })
+                }
+                <td><strong>${reportTotal.toFixed(2)}</strong></td>
+              </tr>
+            </table>
+          : <div>{reportCollectionJsx}</div>
+        }
       </div>
     );
   }
