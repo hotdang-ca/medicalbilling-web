@@ -38,12 +38,13 @@ export class ReportDetails extends React.Component {
     let isReportButtonDisabled = false;
 
     const { props } = this;
+
     if (props.copiedDoctorValues && props.copiedPayrollValues) {
       buttonString = 'Already copied reports';
       isReportButtonDisabled = true;
     } else if (!props.copiedDoctorValues && !props.copiedPayrollValues) {
       buttonString = 'Copy to other reports';
-      isReportButtonDisabled = true;
+      isReportButtonDisabled = false;
     } else if (props.copiedDoctorValues && !props.copiedPayrollValues) {
       buttonString = 'Copy to Payroll Report';
       isReportButtonDisabled = false;
@@ -67,6 +68,7 @@ export class ReportDetails extends React.Component {
     const { doctors } = this.state;
 
     let reportsGenerated = 0;
+    const reportIdsGenerated = [];
 
     Object.keys(report).forEach(async (doctorKey) => {
       const thisReport = report[doctorKey];
@@ -99,9 +101,18 @@ export class ReportDetails extends React.Component {
       try {
         const result = await ApiController.postDoctorReport(token, newDoctorReport);
         reportsGenerated += 1;
+        reportIdsGenerated.push(result.doctorReportId);
 
         if (reportsGenerated === Object.keys(report).length) {
-          const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedDoctorValues: true, });
+          const reportExportedResult =
+            await ApiController.updateReport(
+              reportId,
+              Utils.restoreJwtToken(),
+              {
+                copiedDoctorValues: true,
+                doctorReportIdsGenerated: reportIdsGenerated,
+              }
+          );
 
           this.setState({
             doctorReportLoading: false,
@@ -142,6 +153,7 @@ export class ReportDetails extends React.Component {
 
     let reportsGenerated = 0;
     let reportsSkipped = 0;
+    const reportIdsGenerated = [];
 
     Object.keys(report).forEach(async (doctorKey) => {
       const thisReport = report[doctorKey];
@@ -170,8 +182,18 @@ export class ReportDetails extends React.Component {
           const result = await ApiController.postPayrollReport(token, newPayrollReport);
 
           reportsGenerated += 1;
+          reportIdsGenerated.push(result.clinicReportId);
+
           if (reportsGenerated === Object.keys(report).length + reportsSkipped) {
-            const reportExportedResult = await ApiController.updateReport(reportId, Utils.restoreJwtToken(), { copiedPayrollValues: true, });
+            const reportExportedResult
+              = await ApiController.updateReport(
+                reportId,
+                Utils.restoreJwtToken(),
+                {
+                  copiedPayrollValues: true,
+                  clinicReportIdsGenerated: reportIdsGenerated,
+                }
+            );
 
             this.setState({
               payrollReportLoading: false,
@@ -234,7 +256,7 @@ export class ReportDetails extends React.Component {
     }
 
     let buttonJsx;
-    if (copiedPayrollValues && copiedDoctorValues) {
+    if (!copiedPayrollValues && !copiedDoctorValues) {
       buttonJsx = (
         <Button
           primary
