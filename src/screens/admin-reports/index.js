@@ -751,6 +751,8 @@ export class AdminReportsScreen extends React.Component {
             reportId={viewingReport.id}
             copiedDoctorValues={viewingReport.copiedDoctorValues}
             copiedPayrollValues={viewingReport.copiedPayrollValues}
+            doctorReportIds={viewingReport.doctorReportIdsGenerated}
+            clinicReportIds={viewingReport.clinicReportIdsGenerated}
             location={location}
             onCloseClicked={() => this.setState({ viewingReport: undefined })}
             onReportsGenerated={async () => {

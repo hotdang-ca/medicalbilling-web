@@ -40,8 +40,8 @@ export class ReportDetails extends React.Component {
     const { props } = this;
 
     if (props.copiedDoctorValues && props.copiedPayrollValues) {
-      buttonString = 'Already copied reports';
-      isReportButtonDisabled = true;
+      buttonString = 'Undo Reports';
+      isReportButtonDisabled = false;
     } else if (!props.copiedDoctorValues && !props.copiedPayrollValues) {
       buttonString = 'Copy to other reports';
       isReportButtonDisabled = false;
@@ -226,6 +226,26 @@ export class ReportDetails extends React.Component {
     });
   }
 
+  _handleUndoReports = async () => {
+    this.setState({
+      reportsUndoing: true,
+    });
+
+    const { doctorReportIds, clinicReportIds } = this.props;
+
+    for (const doctorReportId of doctorReportIds) {
+      console.log('Will delete report ', doctorReportId);
+    };
+
+    for (const clinicReportId of clinicReportIds) {
+      console.log('Will delete report ', clinicReportId);
+    };
+
+    this.setState({
+      reportsUndoing: false,
+    });
+  }
+
   _renderEdit = () => {
     const { from, to, report, location, reportId, user } = this.props;
 
@@ -247,7 +267,7 @@ export class ReportDetails extends React.Component {
 
   render() {
     const { from, to, report, location, onCloseClicked, copiedDoctorValues, copiedPayrollValues } = this.props;
-    const { isReportButtonDisabled, reportButtonString, doctorReportLoading, payrollReportLoading } = this.state;
+    const { isReportButtonDisabled, reportButtonString, doctorReportLoading, payrollReportLoading, reportsUndoing } = this.state;
 
     let grandTotal = 0;
 
@@ -291,6 +311,21 @@ export class ReportDetails extends React.Component {
         >
           { reportButtonString }
         </Button>
+      );
+    } else if (copiedPayrollValues && copiedDoctorValues) {
+      buttonJsx = (
+        <div>
+          <Button
+            color="red"
+            loading={reportsUndoing}
+            size="large"
+            onClick={this._handleUndoReports}
+          >
+            { reportButtonString }
+          </Button><br/>
+          <strong>Warning:</strong> this will delete already exported reports.
+        </div>
+
       );
     }
 
