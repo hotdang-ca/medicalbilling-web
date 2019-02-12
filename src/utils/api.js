@@ -436,6 +436,27 @@ export const ApiController = {
       return parsedApiResponse;
     }).catch(handleApiError);
   },
+  deleteDoctorReport: (token, doctorReportId) => {
+    const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/reports/${doctorReportId}`;
+    const options = {
+      method: 'delete',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
+    }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
+      return parsedApiResponse;
+    }).catch(handleApiError);
+  },
+
   resetDoctorPassword: (doctorId, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_DOCTORS}/${doctorId}/password-reset`;
     const options = {
@@ -522,6 +543,26 @@ export const ApiController = {
       return parsedResponseForErrors(apiResponse);
     }).then((parsedApiResult) => {
       return parsedApiResult;
+    }).catch(handleApiError);
+  },
+  deleteClinicReport: (token, clinicReportId) => {
+    const URL = `${BASE_URL}/${ENDPOINT_CLINICS}/reports/${clinicReportId}`;
+    const options = {
+      method: 'delete',
+      mode: 'cors',
+      headers: {
+        'user-agent': 'medicalbilling-web',
+        'content-type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    };
+
+    return fetch(URL, options)
+    .then((apiResponse) => {
+      return parsedResponseForErrors(apiResponse);
+    }).then((parsedApiResponse) => {
+      throwIfUnauthorized(parsedApiResponse);
+      return parsedApiResponse;
     }).catch(handleApiError);
   },
 

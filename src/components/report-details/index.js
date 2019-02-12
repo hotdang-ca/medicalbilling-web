@@ -28,6 +28,7 @@ export class ReportDetails extends React.Component {
       doctors: [],
       isEditing: false,
       isReportButtonDisabled: false,
+      isUndoReportDisabled: false,
     };
   }
 
@@ -227,23 +228,61 @@ export class ReportDetails extends React.Component {
   }
 
   _handleUndoReports = async () => {
+    const token = Utils.restoreJwtToken();
+    const { reportId } = this.props;
+
     this.setState({
       reportsUndoing: true,
     });
 
     const { doctorReportIds, clinicReportIds } = this.props;
 
+    let doctorReportsToDelete = [...doctorReportIds];
+    let clinicReportsToDelete = [...clinicReportIds];
+
     for (const doctorReportId of doctorReportIds) {
       console.log('Will delete report ', doctorReportId);
+      const result = await ApiController.deleteDoctorReport(token, doctorReportId);
+      console.log('Result: ', result);
+
+      if (result.success) {
+        doctorReportsToDelete = doctorReportsToDelete.filter((remainingReportId) => {
+          return remainingReportId !== doctorReportId;
+        });
+      }
     };
 
     for (const clinicReportId of clinicReportIds) {
       console.log('Will delete report ', clinicReportId);
+      const result = await ApiController.deleteClinicReport(token, clinicReportId);
+      console.log('Result: ', result);
+
+      if (result.success) {
+        clinicReportsToDelete = clinicReportsToDelete.filter((remainingReportId) => {
+          return remainingReportId !== clinicReportId;
+        });
+      }
     };
+
+    // cleanup
+    await ApiController.updateReport(
+      reportId,
+      token,
+      {
+        doctorReportIdsGenerated: doctorReportsToDelete,
+        clinicReportIdsGenerated: clinicReportsToDelete,
+        copiedDoctorValues: false,
+        copiedPayrollValues: false,
+      }
+    );
 
     this.setState({
       reportsUndoing: false,
+      isUndoReportDisabled: true,
+      buttonString: 'Deleted reports. Close this window',
     });
+    // TODO: I should tell the parent that the reports are out-of-sync
+
   }
 
   _renderEdit = () => {
@@ -267,7 +306,7 @@ export class ReportDetails extends React.Component {
 
   render() {
     const { from, to, report, location, onCloseClicked, copiedDoctorValues, copiedPayrollValues } = this.props;
-    const { isReportButtonDisabled, reportButtonString, doctorReportLoading, payrollReportLoading, reportsUndoing } = this.state;
+    const { isReportButtonDisabled, reportButtonString, doctorReportLoading, payrollReportLoading, reportsUndoing, isUndoReportDisabled } = this.state;
 
     let grandTotal = 0;
 
@@ -317,6 +356,7 @@ export class ReportDetails extends React.Component {
         <div>
           <Button
             color="red"
+            disabled={isUndoReportDisabled}
             loading={reportsUndoing}
             size="large"
             onClick={this._handleUndoReports}
