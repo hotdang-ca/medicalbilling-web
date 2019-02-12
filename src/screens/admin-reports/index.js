@@ -651,6 +651,92 @@ export class AdminReportsScreen extends React.Component {
     );
   }
 
+  _renderPayrollReportCsv = (clinicId, periodEnding) => {
+
+    if (!clinicId || !periodEnding) {
+      return null;
+    }
+
+    const reports = this.state.payrollReports.filter((report) => report.reportDate === periodEnding)
+
+    const uniqueDoctors = [];
+    const uniqueClinics = [];
+    const { locations } = this.props;
+
+    let reportTotal = 0;
+
+    reports.forEach((report) => {
+      if (!uniqueDoctors.includes(report.doctor)) {
+        uniqueDoctors.push(report.doctor);
+      }
+
+      if (!uniqueClinics.includes(report.clinic)) {
+        uniqueClinics.push(report.clinic);
+      }
+    });
+
+    const newReport = {};
+
+    uniqueDoctors.forEach((doctor) => {
+      let doctorTotal = 0;
+
+      newReport[doctor] = {
+        grandTotal: 0,
+      };
+
+      uniqueClinics.forEach((clinic) => {
+        // not the best O, but ... meh
+        reports.forEach((report) => {
+          if (report.clinic === clinic && report.doctor === doctor) {
+            const reportObject = {
+              amount: report.doctorAmount,
+            };
+            newReport[doctor][clinic] = reportObject;
+            doctorTotal += report.doctorAmount;
+          }
+        });
+
+        if (
+          newReport[doctor]
+          && newReport[doctor][clinic]
+        ) {
+          newReport[doctor].grandTotal = doctorTotal;
+        }
+      });
+    });
+
+    let reportCollectionCsv = '';
+
+    Object.keys(newReport).forEach((key) => {
+      const doctor = newReport[key];
+      reportTotal += doctor.grandTotal;
+
+      // ends in comma, don't forget!
+      let csvTotalRow = '';
+      uniqueClinics.forEach((clinic) => {
+        csvTotalRow += `${doctor[clinic] ? doctor[clinic].amount.toFixed(2) : '-'},`;
+      });
+
+      reportCollectionCsv += `${this.state.doctors.find((doc) => doc.id === key).firstName} ${this.state.doctors.find((doc) => doc.id === key).lastName},${csvTotalRow}$${ doctor.grandTotal.toFixed(2) }\n`;
+    });
+
+    const location = this.props.locations.find((loc) => loc.id === clinicId);
+
+    const headerRow = `Name,${
+      uniqueClinics.map((clinicId) => locations.find((loc) => loc.id === clinicId).name)},TOTAL\n`;
+
+    let innerSpacing = '';
+    uniqueClinics.forEach((clinicId) => {
+      if (clinicId) {
+        innerSpacing += ',';
+      }
+    });
+
+    const footerRow = `GRAND TOTAL,${innerSpacing}${reportTotal.toFixed(2)}\n`;
+
+    return `${headerRow}${reportCollectionCsv}${footerRow}`;
+  }
+
   _renderPayrollReportSelector = (reports) => {
     const reportJsx = this._renderPayrollReport(this.state.selectedLocation, this.state.selectedPeriodEnding);
 
@@ -682,6 +768,30 @@ export class AdminReportsScreen extends React.Component {
                     htmlContent: ReactDOMServer.renderToStaticMarkup(reportJsx),
                   }, Utils.restoreJwtToken());
 
+                this.setState({ isMailing: false });
+              }}
+            >
+              Email Payroll Report
+            </Button>
+
+            <Button
+              primary
+              loading={this.state.isMailing}
+              onClick={async () => {
+                this.setState({ isMailing: true });
+
+                const reportJsxAsCsv = this._renderPayrollReportCsv(
+                  this.state.selectedLocation,
+                  this.state.selectedPeriodEnding);
+
+                console.log(reportJsxAsCsv);
+                // const response = await ApiController
+                //   .emailCsv({
+                //     to: 'james@hotdang.ca,ruheen.aziz@gmail.com',
+                //     from: 'james@hotdang.ca',
+                //     subject: 'Clinic Payroll Report',
+                //     htmlContent: ReactDOMServer.renderToStaticMarkup(reportJsxAsCsv),
+                //   }, Utils.restoreJwtToken());
                 this.setState({ isMailing: false });
               }}
             >
