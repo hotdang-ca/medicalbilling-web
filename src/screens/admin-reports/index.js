@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOMServer from 'react-dom/server';
 
-import { Button, Dropdown } from 'semantic-ui-react';
+import { Button, Dropdown, Loader } from 'semantic-ui-react';
 import moment from 'moment';
 
 import { ApiController } from '../../utils/api';
@@ -24,6 +24,7 @@ export class AdminReportsScreen extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
+      isLoading: false,
       reports: [],
       isMailing: false,
       payrollReports: [],
@@ -734,8 +735,24 @@ export class AdminReportsScreen extends React.Component {
     )
   }
 
+  _handleReportDetailsCloseClicked = async () => {
+    this.setState({
+      viewingReport: undefined,
+      isLoading: true,
+    });
+
+    await this._fetchLocations();
+    await this._fetchDoctors();
+    await this._fetchClinicReports();
+    await this._fetchPayrollReports();
+
+    this.setState({
+      isLoading: false,
+    });
+  }
+
   render() {
-    const { reports, doctors, currentDoctor, viewingReport, currentTask, doctorReports, payrollReports } = this.state;
+    const { reports, doctors, currentDoctor, viewingReport, currentTask, doctorReports, payrollReports, isLoading } = this.state;
     const { locations } = this.props;
     if (viewingReport && currentTask === TASKS.ViewClinicReports) {
       const location = locations.find((loc) => viewingReport.location === loc.id);
@@ -751,8 +768,10 @@ export class AdminReportsScreen extends React.Component {
             reportId={viewingReport.id}
             copiedDoctorValues={viewingReport.copiedDoctorValues}
             copiedPayrollValues={viewingReport.copiedPayrollValues}
+            doctorReportIds={viewingReport.doctorReportIdsGenerated}
+            clinicReportIds={viewingReport.clinicReportIdsGenerated}
             location={location}
-            onCloseClicked={() => this.setState({ viewingReport: undefined })}
+            onCloseClicked={this._handleReportDetailsCloseClicked}
             onReportsGenerated={async () => {
               await this._fetchClinicReports();
               await this._fetchPayrollReports();
@@ -763,7 +782,18 @@ export class AdminReportsScreen extends React.Component {
     } else if (viewingReport && currentTask === TASKS.ViewDoctorReports) {
       return <div style={{width: '100%'}}>{ this._renderDoctorReport( viewingReport ) }</div>;
     } else {
-      if (currentTask === TASKS.ViewClinicReports) {
+      if (isLoading) {
+        return (
+          <div style={{ width: '100%' }}>
+            <Loader
+              active
+              inverted
+              indeterminate
+              size="massive"
+            >Loading</Loader>
+          </div>
+        );
+      } else if (currentTask === TASKS.ViewClinicReports) {
         return (
           <div style={{ width: '100%' }}>
             <h3>Clinic Reports</h3>
