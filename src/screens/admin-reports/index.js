@@ -737,6 +737,24 @@ export class AdminReportsScreen extends React.Component {
     return `${headerRow}${reportCollectionCsv}${footerRow}`;
   }
 
+  _downloadCsv = (csvString) => {
+    const filename = 'payroll-report.csv';
+
+    const blob = new Blob([csvString], {
+      type: "text/csv;charset=utf-8;"
+    });
+    if(window.navigator.msSaveOrOpenBlob) {
+      window.navigator.msSaveBlob(blob, filename);
+    } else{
+      var elem = window.document.createElement('a');
+      elem.href = window.URL.createObjectURL(blob);
+      elem.download = filename;
+      document.body.appendChild(elem);
+      elem.click();
+      document.body.removeChild(elem);
+    }
+  }
+
   _renderPayrollReportSelector = (reports) => {
     const reportJsx = this._renderPayrollReport(this.state.selectedLocation, this.state.selectedPeriodEnding);
 
@@ -772,8 +790,9 @@ export class AdminReportsScreen extends React.Component {
               }}
             >
               Email Payroll Report
-            </Button>
+            </Button>&nbsp;
 
+          { this.state.selectedLocation &&
             <Button
               primary
               loading={this.state.isMailing}
@@ -782,21 +801,15 @@ export class AdminReportsScreen extends React.Component {
 
                 const reportJsxAsCsv = this._renderPayrollReportCsv(
                   this.state.selectedLocation,
-                  this.state.selectedPeriodEnding);
-
-                console.log(reportJsxAsCsv);
-                // const response = await ApiController
-                //   .emailCsv({
-                //     to: 'james@hotdang.ca,ruheen.aziz@gmail.com',
-                //     from: 'james@hotdang.ca',
-                //     subject: 'Clinic Payroll Report',
-                //     htmlContent: ReactDOMServer.renderToStaticMarkup(reportJsxAsCsv),
-                //   }, Utils.restoreJwtToken());
+                  this.state.selectedPeriodEnding,
+                );
+                this._downloadCsv(reportJsxAsCsv);
                 this.setState({ isMailing: false });
               }}
             >
-              Email Payroll Report
+              Download Report CSV
             </Button>
+          }
           </div>
         }
       </div>
