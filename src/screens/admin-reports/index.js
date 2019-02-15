@@ -778,12 +778,24 @@ export class AdminReportsScreen extends React.Component {
               loading={this.state.isMailing}
               onClick={async () => {
                 this.setState({ isMailing: true });
+
+                const reportJsxAsCsv = this._renderPayrollReportCsv(
+                  this.state.selectedLocation,
+                  this.state.selectedPeriodEnding,
+                );
+
                 const response = await ApiController
                   .email({
                     to: 'james@hotdang.ca,ruheen.aziz@gmail.com',
                     from: 'james@hotdang.ca',
                     subject: 'Clinic Payroll Report',
                     htmlContent: ReactDOMServer.renderToStaticMarkup(reportJsx),
+                    attachments: [
+                      {
+                        filename: 'report.csv',
+                        content: reportJsxAsCsv,
+                      },
+                    ],
                   }, Utils.restoreJwtToken());
 
                 this.setState({ isMailing: false });
