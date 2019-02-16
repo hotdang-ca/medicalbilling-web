@@ -1,10 +1,9 @@
 {
   "name": "medicalbilling-web",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "private": true,
   "dependencies": {
     "moment": "^2.22.2",
-    "nodemailer": "^4.7.0",
     "react": "^16.4.0",
     "react-day-picker": "^7.1.9",
     "react-dom": "^16.4.0",

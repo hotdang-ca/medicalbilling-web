@@ -1,6 +1,5 @@
 import React from 'react';
 import ReactDOMServer from 'react-dom/server';
-
 import { Button, Dropdown, Loader } from 'semantic-ui-react';
 import moment from 'moment';
 
@@ -27,6 +26,8 @@ export class AdminReportsScreen extends React.Component {
       isLoading: false,
       reports: [],
       isMailing: false,
+      isCSVLoading: false,
+      isPDFLoading: false,
       payrollReports: [],
       doctorReports: [],
       locations: [],
@@ -801,25 +802,52 @@ export class AdminReportsScreen extends React.Component {
                 this.setState({ isMailing: false });
               }}
             >
-              Email Payroll Report
+              Email with CSV
             </Button>&nbsp;
-
           { this.state.selectedLocation &&
             <Button
               primary
-              loading={this.state.isMailing}
+              loading={this.state.isPDFLoading}
               onClick={async () => {
-                this.setState({ isMailing: true });
+                this.setState({ isPDFLoading: true });
+
+                const reportJsxAsCsv = this._renderPayrollReportCsv(
+                  this.state.selectedLocation,
+                  this.state.selectedPeriodEnding,
+                );
+
+                const response = await ApiController
+                  .email({
+                    to: 'james@hotdang.ca,ruheen.aziz@gmail.com',
+                    from: 'james@hotdang.ca',
+                    subject: 'Clinic Payroll Report',
+                    htmlContent: ReactDOMServer.renderToStaticMarkup(reportJsx),
+                    pdf: true,
+                  }, Utils.restoreJwtToken());
+
+                this.setState({ isPDFLoading: false });
+              }}
+            >
+              Email with PDF
+            </Button>
+          }
+          &nbsp;
+          { this.state.selectedLocation &&
+            <Button
+              primary
+              loading={this.state.isCSVLoading}
+              onClick={async () => {
+                this.setState({ isCSVLoading: true });
 
                 const reportJsxAsCsv = this._renderPayrollReportCsv(
                   this.state.selectedLocation,
                   this.state.selectedPeriodEnding,
                 );
                 this._downloadCsv(reportJsxAsCsv);
-                this.setState({ isMailing: false });
+                this.setState({ isCSVLoading: false });
               }}
             >
-              Download Report CSV
+              Download as Excel
             </Button>
           }
           </div>
