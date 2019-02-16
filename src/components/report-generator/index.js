@@ -98,6 +98,7 @@ export class ReportGenerator extends React.Component {
 
     let mhscTotal = 0;
     mhscTotal += doctorTotals.mhscDirect ? parseFloat(doctorTotals.mhscDirect) : 0;
+    mhscTotal -= doctorTotals.ekg ? parseFloat(doctorTotals.ekg) : 0;
     return mhscTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
@@ -139,6 +140,7 @@ export class ReportGenerator extends React.Component {
     doctorTotal += doctorTotals.wcbCheque ? parseFloat(doctorTotals.wcbCheque) : 0;
     doctorTotal += doctorTotals.wcbDirect ? parseFloat(doctorTotals.wcbDirect) : 0;
     doctorTotal += doctorTotals.mhscDirect ? parseFloat(doctorTotals.mhscDirect) : 0;
+    doctorTotal -= doctorTotals.ekg ? parseFloat(doctorTotals.ekg) : 0;
     doctorTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
     doctorTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
     doctorTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
@@ -189,6 +191,33 @@ export class ReportGenerator extends React.Component {
                   } else {
                     values[key] = {
                       mhscDirect: e.target.value,
+                    }
+                  }
+
+                  this.setState({
+                    values,
+                  }, () => {
+                    this.props.onChange(values);
+                  });
+                }}
+              />
+          </div>
+          <div>
+            $ <input
+                placeholder="EKG"
+                onKeyDown={this._filterForValidEntries}
+                value={this.state.values[key] && this.state.values[key].ekg}
+                onChange={(e) => {
+                  const { values } = this.state;
+
+                  if (values[key]) {
+                    values[key] = {
+                      ...values[key],
+                      ekg: e.target.value,
+                    };
+                  } else {
+                    values[key] = {
+                      ekg: e.target.value,
                     }
                   }
 

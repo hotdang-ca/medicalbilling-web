@@ -79,7 +79,12 @@ export class ReportDetails extends React.Component {
 
       Object.keys(thisReport).forEach((reportKey) => {
         if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-          total += parseFloat(thisReport[reportKey]);
+          if (reportKey === 'ekg') {
+            total -= parseFloat(thisReport[reportKey]);
+          } else {
+            total += parseFloat(thisReport[reportKey]);
+          }
+
           lineItems.push({
             [reportKey]: thisReport[reportKey]
           });
@@ -164,7 +169,11 @@ export class ReportDetails extends React.Component {
       if (doctor) {
         Object.keys(thisReport).forEach(async (reportKey) => {
           if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-            total += parseFloat(thisReport[reportKey]);
+            if (reportKey === 'ekg') {
+              total -= parseFloat(thisReport[reportKey]);
+            } else {
+              total += parseFloat(thisReport[reportKey]);
+            }
           }
         });
 
@@ -389,7 +398,11 @@ export class ReportDetails extends React.Component {
               Object.keys(report[reportKey]).forEach((itemKey) => {
                 if (report[reportKey][itemKey] !== '' && itemKey !== 'doctorName' && itemKey !== 'doctorId') {
                   if (!isNaN(report[reportKey][itemKey])) {
-                    doctorTotal += parseFloat(report[reportKey][itemKey]);
+                    if (itemKey === 'ekg') {
+                      doctorTotal -= parseFloat(report[reportKey][itemKey]);
+                    } else {
+                      doctorTotal += parseFloat(report[reportKey][itemKey]);
+                    }
                   }
                 }
               });

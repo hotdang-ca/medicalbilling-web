@@ -549,6 +549,7 @@ class DoctorZoneComponent extends React.Component {
   _renderReportRow = (report, locations) => {
     let wcbTotal = 0;
     let mhscTotal = 0;
+    let ekgTotal = 0;
     let privatePay = 0;
     let invoice = 0;
     let locationId = report.clinic;
@@ -563,6 +564,10 @@ class DoctorZoneComponent extends React.Component {
             break;
           case 'mhscDirect':
             mhscTotal += parseFloat(item[itemKey]);
+            break;
+          case 'ekg':
+            mhscTotal -= parseFloat(item[itemKey]);
+            ekgTotal += parseFloat(item[itemKey]);
             break;
           case 'cash':
           case 'card':
@@ -604,6 +609,14 @@ class DoctorZoneComponent extends React.Component {
             <div className="line-item-caption">MHSC:</div>
             <div className="line-item-content">$ { mhscTotal.toFixed(2) }</div>
           </div>
+
+          {
+            ekgTotal > 0 &&
+            <div className="line-item">
+              <div className="line-item-caption">EKG:</div>
+              <div className="line-item-content">$ { ekgTotal.toFixed(2) }</div>
+            </div>
+          }
 
           <div className="line-item">
             <div className="line-item-caption">WCB:</div>
