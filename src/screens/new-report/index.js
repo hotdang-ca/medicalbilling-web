@@ -64,6 +64,7 @@ class NewReportScreenComponent extends React.Component {
       doctorTotal += doctorTotals.wcbCheque ? parseFloat(doctorTotals.wcbCheque) : 0;
       doctorTotal += doctorTotals.wcbDirect ? parseFloat(doctorTotals.wcbDirect) : 0;
       doctorTotal += doctorTotals.mhscDirect ? parseFloat(doctorTotals.mhscDirect) : 0;
+      doctorTotal -= doctorTotals.ekg ? parseFloat(doctorTotals.ekg) : 0;
       doctorTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
       doctorTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
       doctorTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
@@ -241,8 +242,9 @@ class NewReportScreenComponent extends React.Component {
               });
             }}
           />
+          <h3 style={{ paddingTop: 64 }}>Total: <strong>{this.state.totalString}</strong></h3>
         </div>
-        <h3>Total: <strong>{this.state.totalString}</strong></h3>
+
       </div>
     );
   }
