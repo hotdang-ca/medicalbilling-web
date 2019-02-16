@@ -428,8 +428,23 @@ export class ReportDetails extends React.Component {
                       Object.keys(report[reportKey]).map((lineItem) => {
                         return (report[reportKey][lineItem] !== '' && lineItem !== 'doctorName' && lineItem !== 'doctorId') && (
                           <div key={`${doctorId}_${lineItem}`} style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-                            <span><strong>{lineItem}</strong>:&nbsp;</span>
-                            <span>${ parseFloat(report[reportKey][lineItem]).toFixed(2) }</span>
+                            <span>
+                              <strong>
+                                {lineItem}
+                              </strong>:&nbsp;
+                            </span>
+                            <span>
+                            {lineItem === 'ekg' && '('}
+                              ${
+                              lineItem === 'mhscDirect'
+                                ? report[reportKey]['ekg']
+                                  ? (parseFloat(report[reportKey][lineItem] - report[reportKey]['ekg']).toFixed(2))
+                                  : parseFloat(report[reportKey][lineItem]).toFixed(2)
+                                : parseFloat(report[reportKey][lineItem]).toFixed(2)
+                              }
+                            {lineItem === 'ekg' && ')'}
+                            </span>
+
                           </div>
                         )
                       })
