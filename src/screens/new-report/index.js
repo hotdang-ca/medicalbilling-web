@@ -21,6 +21,7 @@ class NewReportScreenComponent extends React.Component {
       location: undefined,
       isReportSubmitted: false,
       isPostingReport: false,
+      existingReports: [],
     };
   }
 
@@ -30,6 +31,38 @@ class NewReportScreenComponent extends React.Component {
         location: this.props.user.locations[0],
       });
     }
+
+    this._fetchExistingReports();
+  }
+
+  _isDuplicateReport = (from, to, clinicId) => {
+    const { existingReports } = this.state;
+
+    if (!from || !to || !clinicId) {
+      return false;
+    }
+
+    const fromTimestamp = moment(from).unix();
+    const toTimestamp = moment(to).unix();
+
+    const existingReport = existingReports.find((report) => {
+      return report.from === fromTimestamp && report.to === toTimestamp && report.location === clinicId;
+    });
+
+
+    if (existingReport) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  _fetchExistingReports = async () => {
+    const reportsResult = await ApiController.listReports(Utils.restoreJwtToken());
+    this.setState({
+      existingReports: reportsResult && reportsResult.reports && reportsResult.reports.sort((a, b) => a.from < b.from),
+    });
+
   }
 
   _handleDayClick = (e) => {
@@ -122,13 +155,15 @@ class NewReportScreenComponent extends React.Component {
   }
 
   render() {
-    const { to, from, isReportSubmitted } = this.state;
+    const { to, from, location, isReportSubmitted } = this.state;
 
     if (isReportSubmitted) {
       return this._renderSubmittedReport()
     }
 
     const modifiers = { start: from, end: to };
+
+    const isDuplicate = this._isDuplicateReport(from, to, location);
 
     return (
       <div
@@ -233,16 +268,24 @@ class NewReportScreenComponent extends React.Component {
           </div>
         </div>
         <div style={{ paddingTop: 64, height: '100%', width: '100%', border: '0px solid #f00' }}>
-          <ReportGenerator
-            location={this.state.location}
-            onChange={(report) => {
-              this.setState({
-                report,
-                totalString: this._renderAllTotals(report),
-              });
-            }}
-          />
-          <h3 style={{ paddingTop: 64 }}>Total: <strong>{this.state.totalString}</strong></h3>
+          {
+            isDuplicate
+            ? <div><h3>A report from this date range and clinic already exists...</h3></div>
+            : <ReportGenerator
+                location={this.state.location}
+                onChange={(report) => {
+                  this.setState({
+                    report,
+                    totalString: this._renderAllTotals(report),
+                  });
+                }}
+              />
+          }
+
+          {
+            !isDuplicate && <h3 style={{ paddingTop: 64 }}>Total: <strong>{this.state.totalString}</strong></h3>
+          }
+
         </div>
 
       </div>
