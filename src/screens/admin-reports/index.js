@@ -310,6 +310,7 @@ export class AdminReportsScreen extends React.Component {
     let ekgTotal = 0;
     let privatePay = 0;
     let invoice = 0;
+    let imeTotal = 0;
 
     if (report && report.lineItems) {
       report.lineItems.forEach((item, idx) => {
@@ -326,6 +327,10 @@ export class AdminReportsScreen extends React.Component {
             ekgTotal += parseFloat(item[itemKey]);
             mhscTotal -= parseFloat(item[itemKey]);
             break;
+          case 'ime':
+            imeTotal += parseFloat(item[itemKey]);
+            privatePay -= parseFloat(item[itemKey]);
+            break;
           case 'cash':
           case 'card':
           case 'cheque':
@@ -339,7 +344,7 @@ export class AdminReportsScreen extends React.Component {
       alert("There is a problem with this report.");
       return <div></div>
     }
-
+debugger;
     const locationName = this._locationName(report.clinic);
     // console.log('report', report);
     return (
@@ -395,6 +400,14 @@ export class AdminReportsScreen extends React.Component {
             <div className="line-item-caption">TOTAL:</div>
             <div className="line-item-content">$ { report.total.toFixed(2) }</div>
           </div>
+
+          {
+            imeTotal > 0 &&
+            <div className="line-item">
+              <div className="line-item-caption">IME:</div>
+              <div className="line-item-content">$ { imeTotal.toFixed(2) }</div>
+            </div>
+          }
 
           <div className="line-item">
             <div className="line-item-caption">Physician Amount</div>
