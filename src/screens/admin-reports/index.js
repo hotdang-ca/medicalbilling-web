@@ -344,7 +344,7 @@ export class AdminReportsScreen extends React.Component {
       alert("There is a problem with this report.");
       return <div></div>
     }
-debugger;
+
     const locationName = this._locationName(report.clinic);
     // console.log('report', report);
     return (

@@ -192,7 +192,7 @@ export class ReportDetails extends React.Component {
         if (report[doctorKey].ime) {
           doctorAmount += report[doctorKey].ime * 0.60;
         }
-debugger;
+
         const newPayrollReport = {
           doctor: thisReport.doctorId,
           clinic: location.id,
