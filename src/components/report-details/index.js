@@ -179,7 +179,7 @@ export class ReportDetails extends React.Component {
       if (doctor) {
         Object.keys(thisReport).forEach(async (reportKey) => {
           if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-            if (reportKey === 'ekg') {
+            if (reportKey === 'ekg' || reportKey === 'ime') {
               total -= parseFloat(thisReport[reportKey]);
             } else {
               total += parseFloat(thisReport[reportKey]);
@@ -187,12 +187,18 @@ export class ReportDetails extends React.Component {
           }
         });
 
+        let doctorAmount = total * ((doctor.percentage || 100) / 100);
+
+        if (report[doctorKey].ime) {
+          doctorAmount += report[doctorKey].ime * 0.60;
+        }
+debugger;
         const newPayrollReport = {
           doctor: thisReport.doctorId,
           clinic: location.id,
           reportDate: to,
           reportFrom: from,
-          doctorAmount: total * ((doctor.percentage || 100) / 100),
+          doctorAmount,
         };
         console.log('doctor report', newPayrollReport);
 
