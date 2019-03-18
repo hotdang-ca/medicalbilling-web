@@ -112,6 +112,8 @@ export class ReportGenerator extends React.Component {
     let cashCardTotal = 0;
     cashCardTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
     cashCardTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
+    cashCardTotal -= doctorTotals.ime ? parseFloat(doctorTotals.ime) : 0;
+
     return cashCardTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
@@ -143,6 +145,8 @@ export class ReportGenerator extends React.Component {
     doctorTotal -= doctorTotals.ekg ? parseFloat(doctorTotals.ekg) : 0;
     doctorTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
     doctorTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
+    doctorTotal += doctorTotals.ime ? parseFloat(doctorTotals.ime) : 0;
+
     doctorTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
     doctorTotal += doctorTotals.other ? parseFloat(doctorTotals.other) : 0;
     doctorTotal += doctorTotals.misc ? parseFloat(doctorTotals.misc) : 0;
@@ -336,6 +340,33 @@ export class ReportGenerator extends React.Component {
                   } else {
                     values[key] = {
                       card: e.target.value,
+                    }
+                  }
+
+                  this.setState({
+                    values,
+                  }, () => {
+                    this.props.onChange(values);
+                  });
+                }}
+              />
+          </div>
+          <div>
+            $ <input
+                placeholder="IME"
+                onKeyDown={this._filterForValidEntries}
+                value={this.state.values[key] && this.state.values[key].ime}
+                onChange={(e) => {
+                  const { values } = this.state;
+
+                  if (values[key]) {
+                    values[key] = {
+                      ...values[key],
+                      ime: e.target.value,
+                    };
+                  } else {
+                    values[key] = {
+                      ime: e.target.value,
                     }
                   }
 

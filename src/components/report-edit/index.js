@@ -38,6 +38,8 @@ export class ReportEdit extends React.Component {
       doctorTotal += doctorTotals.mhscDirect ? parseFloat(doctorTotals.mhscDirect) : 0;
       doctorTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
       doctorTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
+      doctorTotal += doctorTotals.ime ? parseFloat(doctorTotals.ime) : 0;
+
       doctorTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
       doctorTotal += doctorTotals.other ? parseFloat(doctorTotals.other) : 0;
       doctorTotal += doctorTotals.misc ? parseFloat(doctorTotals.misc) : 0;
