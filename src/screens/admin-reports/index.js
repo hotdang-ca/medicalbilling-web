@@ -617,22 +617,24 @@ export class AdminReportsScreen extends React.Component {
             );
         });
 
-        return (
-          <tr
-            key={`key`}
-          >
-            <td>
-              { this.state.doctors.find((doc) => doc.id === key).firstName }
-              &nbsp;{ this.state.doctors.find((doc) => doc.id === key).lastName }
-            </td>
-
-            {innerJsx}
-
-            <td key={`${key}_total`}>
-              <strong>${ doctor.grandTotal.toFixed(2) }</strong>
-            </td>
-          </tr>
-        );
+        if (doctor.grandTotal > 0) {
+          return (
+            <tr
+              key={`key`}
+            >
+              <td>
+                { this.state.doctors.find((doc) => doc.id === key).firstName }
+                &nbsp;{ this.state.doctors.find((doc) => doc.id === key).lastName }
+              </td>
+  
+              {innerJsx}
+  
+              <td key={`${key}_total`}>
+                <strong>${ doctor.grandTotal.toFixed(2) }</strong>
+              </td>
+            </tr>
+          )
+        }
       });
     }
 
@@ -740,11 +742,13 @@ export class AdminReportsScreen extends React.Component {
 
       // ends in comma, don't forget!
       let csvTotalRow = '';
-      uniqueClinics.forEach((clinic) => {
-        csvTotalRow += `${doctor[clinic] ? doctor[clinic].amount.toFixed(2) : '-'},`;
-      });
+      if (doctor.grandTotal > 0) {
+        uniqueClinics.forEach((clinic) => {
+          csvTotalRow += `${doctor[clinic] ? doctor[clinic].amount.toFixed(2) : '-'},`;
+        });
 
-      reportCollectionCsv += `${this.state.doctors.find((doc) => doc.id === key).firstName} ${this.state.doctors.find((doc) => doc.id === key).lastName},${csvTotalRow}$${ doctor.grandTotal.toFixed(2) }\n`;
+        reportCollectionCsv += `${this.state.doctors.find((doc) => doc.id === key).firstName} ${this.state.doctors.find((doc) => doc.id === key).lastName},${csvTotalRow}$${ doctor.grandTotal.toFixed(2) }\n`;
+      }
     });
 
     const location = this.props.locations.find((loc) => loc.id === clinicId);
