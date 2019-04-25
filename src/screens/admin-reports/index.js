@@ -327,9 +327,9 @@ export class AdminReportsScreen extends React.Component {
             ekgTotal += parseFloat(item[itemKey]);
             mhscTotal -= parseFloat(item[itemKey]);
             break;
-          case 'ime':
+          case 'imecash':
+          case 'imecard':
             imeTotal += parseFloat(item[itemKey]);
-            privatePay -= parseFloat(item[itemKey]);
             break;
           case 'cash':
           case 'card':

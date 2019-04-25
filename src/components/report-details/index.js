@@ -79,7 +79,7 @@ export class ReportDetails extends React.Component {
 
       Object.keys(thisReport).forEach((reportKey) => {
         if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-          if (reportKey === 'ekg' || reportKey === 'ime') {
+          if (reportKey === 'ekg' || reportKey === 'imecard' || reportKey === 'imecash') {
             total -= parseFloat(thisReport[reportKey]);
           } else {
             total += parseFloat(thisReport[reportKey]);
@@ -95,10 +95,16 @@ export class ReportDetails extends React.Component {
       let doctorAmount = total * (doctor.percentage / 100);
 
       lineItems.forEach((lineItem) => {
-        if (lineItem['ime']) {
-          const ime = lineItem['ime'];
-          clinicAmount += ime * 0.40;
-          doctorAmount += ime * 0.60;
+        if (lineItem['imecash']) {
+          const imeCash = lineItem['imecash'];
+          clinicAmount += imeCash * 0.40;
+          doctorAmount += imeCash * 0.60;
+        }
+
+        if (lineItem['imecard']) {
+          const imeCard = lineItem['imecard'];
+          clinicAmount += imeCard * 0.40;
+          doctorAmount += imeCard * 0.60;
         }
       });
 
@@ -179,7 +185,7 @@ export class ReportDetails extends React.Component {
       if (doctor) {
         Object.keys(thisReport).forEach(async (reportKey) => {
           if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-            if (reportKey === 'ekg' || reportKey === 'ime') {
+            if (reportKey === 'ekg') {
               total -= parseFloat(thisReport[reportKey]);
             } else {
               total += parseFloat(thisReport[reportKey]);
@@ -189,8 +195,12 @@ export class ReportDetails extends React.Component {
 
         let doctorAmount = total * ((doctor.percentage || 100) / 100);
 
-        if (report[doctorKey].ime) {
-          doctorAmount += report[doctorKey].ime * 0.60;
+        if (report[doctorKey].imecash) {
+          doctorAmount += report[doctorKey].imecash * 0.60;
+        }
+
+        if (report[doctorKey].imecard) {
+          doctorAmount += report[doctorKey].imecard * 0.60;
         }
 
         const newPayrollReport = {
