@@ -311,7 +311,7 @@ export class AdminReportsScreen extends React.Component {
     let privatePay = 0;
     let invoice = 0;
     let imeTotal = 0;
-
+debugger;
     if (report && report.lineItems) {
       report.lineItems.forEach((item, idx) => {
         const itemKey = Object.keys(item)[0];
@@ -330,6 +330,9 @@ export class AdminReportsScreen extends React.Component {
           case 'imecash':
           case 'imecard':
             imeTotal += parseFloat(item[itemKey]);
+            break;
+          case 'invoice':
+            invoice += parseFloat(item[itemKey]);
             break;
           case 'cash':
           case 'card':

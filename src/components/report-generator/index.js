@@ -141,6 +141,8 @@ export class ReportGenerator extends React.Component {
     otherTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
     otherTotal += doctorTotals.other ? parseFloat(doctorTotals.other) : 0;
     otherTotal += doctorTotals.misc ? parseFloat(doctorTotals.misc) : 0;
+    otherTotal += doctorTotals.invoice ? parseFloat(doctorTotals.invoice) : 0;
+    
     return otherTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
@@ -458,6 +460,37 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
+
+          { this.props.isAdmin &&
+            <div>
+              $ <input
+                  placeholder="Invoice"
+                  onKeyDown={this._filterForValidEntries}
+                  value={this.state.values[key] && this.state.values[key].invoice}
+                  onChange={(e) => {
+                    const { values } = this.state;
+
+                    if (values[key]) {
+                      values[key] = {
+                        ...values[key],
+                        invoice: e.target.value,
+                      };
+                    } else {
+                      values[key] = {
+                        invoice: e.target.value,
+                      }
+                    }
+
+                    this.setState({
+                      values,
+                    }, () => {
+                      this.props.onChange(values);
+                    });
+                  }}
+                />
+            </div>
+          }
+
           <div>
             $ <input
                 placeholder="Other"
@@ -485,6 +518,7 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
+
           <div>
             $ <input
                 placeholder="Misc"

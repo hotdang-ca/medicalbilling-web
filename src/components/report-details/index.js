@@ -79,7 +79,7 @@ export class ReportDetails extends React.Component {
 
       Object.keys(thisReport).forEach((reportKey) => {
         if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-          if (reportKey === 'ekg' || reportKey === 'imecard' || reportKey === 'imecash') {
+          if (reportKey === 'ekg') {
             total -= parseFloat(thisReport[reportKey]);
           } else {
             total += parseFloat(thisReport[reportKey]);
@@ -91,22 +91,32 @@ export class ReportDetails extends React.Component {
         }
       });
 
-      let clinicAmount = total * (1 - (doctor.percentage / 100));
-      let doctorAmount = total * (doctor.percentage / 100);
+      let clinicAmount = 0;
+      let doctorAmount = 0;
 
+      let imeCash = 0;
+      let imeCard = 0;
+      
       lineItems.forEach((lineItem) => {
         if (lineItem['imecash']) {
-          const imeCash = lineItem['imecash'];
+          imeCash = parseFloat(lineItem['imecash']);
+          total -= imeCash;
+          
           clinicAmount += imeCash * 0.40;
           doctorAmount += imeCash * 0.60;
         }
 
         if (lineItem['imecard']) {
-          const imeCard = lineItem['imecard'];
+          imeCard = parseFloat(lineItem['imecard']);
+          total -= imeCard;
+          
           clinicAmount += imeCard * 0.40;
           doctorAmount += imeCard * 0.60;
         }
       });
+
+      clinicAmount += total * (1 - (doctor.percentage / 100));
+      doctorAmount += total * (doctor.percentage / 100);
 
       const newDoctorReport = {
         doctor: thisReport.doctorId,
@@ -437,7 +447,6 @@ export class ReportDetails extends React.Component {
               return (
                 <Accordion
                   key={doctorName}
-                  defaultActiveIndex={[0]}
                   exclusive={false}
                   className="doctor-detail-line"
                   fluid
