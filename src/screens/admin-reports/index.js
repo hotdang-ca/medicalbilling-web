@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOMServer from 'react-dom/server';
-import { Button, Dropdown, Loader } from 'semantic-ui-react';
+import { Button, Dropdown, Loader, Input } from 'semantic-ui-react';
 import moment from 'moment';
 
 import { ApiController } from '../../utils/api';
@@ -948,7 +948,7 @@ debugger;
   }
 
   render() {
-    const { reports, doctors, currentDoctor, viewingReport, currentTask, doctorReports, payrollReports, isLoading } = this.state;
+    const { reports, filteredDoctors, doctors, currentDoctor, viewingReport, currentTask, doctorReports, payrollReports, isLoading } = this.state;
     const { locations } = this.props;
     if (viewingReport && currentTask === TASKS.ViewClinicReports) {
       const location = locations.find((loc) => viewingReport.location === loc.id);
@@ -1002,7 +1002,20 @@ debugger;
           <div style={{ width: '100%' }}>
             <h3>Doctor Reports</h3>
             { this._renderReportSelector() }
-            { this._renderDoctorsTable(doctors) }
+            
+            <Input
+              icon='search' 
+              placeholder="Filter..."
+              onChange={(e, v) => {
+                console.log(v);
+
+                this.setState({
+                  filteredDoctors: v.value === '' ? null : doctors.filter((doc) => doc.firstName.includes(v.value) || doc.lastName.includes(v.value))
+                })
+              }}
+            />
+
+            { this._renderDoctorsTable(filteredDoctors || doctors) }
           </div>
         );
       } else if (currentTask === TASKS.ViewDoctorReports) {
