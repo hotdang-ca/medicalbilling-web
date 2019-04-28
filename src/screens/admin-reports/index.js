@@ -149,6 +149,8 @@ export class AdminReportsScreen extends React.Component {
   }
 
   _renderClinicReportsTable = (reports) => {
+    console.log('reports', reports);
+
     if (reports && reports.length === 0 || !reports) {
       return <div>Loading...</div>
     }
@@ -948,7 +950,7 @@ debugger;
   }
 
   render() {
-    const { reports, filteredDoctors, doctors, currentDoctor, viewingReport, currentTask, doctorReports, payrollReports, isLoading } = this.state;
+    const { filteredReports, reports, filteredDoctors, doctors, currentDoctor, viewingReport, currentTask, doctorReports, payrollReports, isLoading } = this.state;
     const { locations } = this.props;
     if (viewingReport && currentTask === TASKS.ViewClinicReports) {
       const location = locations.find((loc) => viewingReport.location === loc.id);
@@ -994,7 +996,26 @@ debugger;
           <div style={{ width: '100%' }}>
             <h3>Clinic Reports</h3>
             { this._renderReportSelector() }
-            { this._renderClinicReportsTable(reports) }
+
+            <Input
+              icon='search' 
+              placeholder="Filter..."
+              onChange={(e, v) => {
+                const matchingClinicIds = locations.map((location) => {
+                  if (location.name.toLowerCase().includes(v.value.toLowerCase())) {
+                    return location.id;
+                  }
+                });
+
+                this.setState({
+                  filteredReports: v.value === ''
+                    ? null
+                    : reports.filter((report) => report.user.includes(v.value) || matchingClinicIds.indexOf(report.location) > -1)
+                })
+              }}
+            />
+
+            { this._renderClinicReportsTable(filteredReports || reports) }
           </div>
         );
       } else if (currentTask === TASKS.ViewDoctors) {
