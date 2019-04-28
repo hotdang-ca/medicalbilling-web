@@ -547,13 +547,28 @@ class DashboardScreenComponent extends React.Component {
   }
 
   _renderEditPhysicianForm = () => {
-    const { doctors } = this.state;
+    const { doctors, filteredDoctors } = this.state;
+
+    const docList = filteredDoctors || doctors;
+
     return (
       <List
         style={{ paddingLeft: 16, paddingRight: 16, border: '0px solid #000', maxHeight: '70vh', overflowY: 'scroll', }}
       >
+        <Input
+          icon='search' 
+          placeholder="Filter..."
+          onChange={(e, v) => {
+            this.setState({
+              filteredDoctors: v.value === ''
+                ? null
+                : doctors.filter((doc) => doc.firstName.toLowerCase().includes(v.value.toLowerCase()) || doc.lastName.toLowerCase().includes(v.value.toLowerCase()))
+            })
+          }}
+        />
+
         {
-          doctors && doctors.map((doctor) => {
+          docList && docList.map((doctor) => {
             const key = `${doctor.firstName}_${doctor.lastName}_${doctor.id}`;
 
             return (
