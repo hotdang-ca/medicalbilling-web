@@ -1010,7 +1010,7 @@ debugger;
                 this.setState({
                   filteredReports: v.value === ''
                     ? null
-                    : reports.filter((report) => report.user.includes(v.value) || matchingClinicIds.indexOf(report.location) > -1)
+                    : reports.filter((report) => report.user.toLowerCase().includes(v.value.toLowerCase()) || matchingClinicIds.indexOf(report.location) > -1)
                 })
               }}
             />
@@ -1031,7 +1031,7 @@ debugger;
                 console.log(v);
 
                 this.setState({
-                  filteredDoctors: v.value === '' ? null : doctors.filter((doc) => doc.firstName.includes(v.value) || doc.lastName.includes(v.value))
+                  filteredDoctors: v.value === '' ? null : doctors.filter((doc) => doc.firstName.toLowerCase().includes(v.value.toLowerCase()) || doc.lastName.toLowerCase().includes(v.value.toLowerCase()))
                 })
               }}
             />
