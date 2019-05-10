@@ -98,6 +98,10 @@ class NewReportScreenComponent extends React.Component {
       doctorTotal += doctorTotals.wcbDirect ? parseFloat(doctorTotals.wcbDirect) : 0;
       doctorTotal += doctorTotals.mhscDirect ? parseFloat(doctorTotals.mhscDirect) : 0;
       doctorTotal -= doctorTotals.ekg ? parseFloat(doctorTotals.ekg) : 0;
+      
+      doctorTotal += doctorTotals.imecash ? parseFloat(doctorTotals.imecash) : 0;
+      doctorTotal += doctorTotals.imecard ? parseFloat(doctorTotals.imecard) : 0;
+
       doctorTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
       doctorTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
       doctorTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;

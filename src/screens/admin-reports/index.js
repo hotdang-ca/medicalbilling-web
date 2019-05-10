@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOMServer from 'react-dom/server';
-import { Button, Dropdown, Loader } from 'semantic-ui-react';
+import { Button, Dropdown, Loader, Input } from 'semantic-ui-react';
 import moment from 'moment';
 
 import { ApiController } from '../../utils/api';
@@ -149,6 +149,8 @@ export class AdminReportsScreen extends React.Component {
   }
 
   _renderClinicReportsTable = (reports) => {
+    console.log('reports', reports);
+
     if (reports && reports.length === 0 || !reports) {
       return <div>Loading...</div>
     }
@@ -311,7 +313,7 @@ export class AdminReportsScreen extends React.Component {
     let privatePay = 0;
     let invoice = 0;
     let imeTotal = 0;
-
+debugger;
     if (report && report.lineItems) {
       report.lineItems.forEach((item, idx) => {
         const itemKey = Object.keys(item)[0];
@@ -327,9 +329,12 @@ export class AdminReportsScreen extends React.Component {
             ekgTotal += parseFloat(item[itemKey]);
             mhscTotal -= parseFloat(item[itemKey]);
             break;
-          case 'ime':
+          case 'imecash':
+          case 'imecard':
             imeTotal += parseFloat(item[itemKey]);
-            privatePay -= parseFloat(item[itemKey]);
+            break;
+          case 'invoice':
+            invoice += parseFloat(item[itemKey]);
             break;
           case 'cash':
           case 'card':
@@ -617,22 +622,24 @@ export class AdminReportsScreen extends React.Component {
             );
         });
 
-        return (
-          <tr
-            key={`key`}
-          >
-            <td>
-              { this.state.doctors.find((doc) => doc.id === key).firstName }
-              &nbsp;{ this.state.doctors.find((doc) => doc.id === key).lastName }
-            </td>
-
-            {innerJsx}
-
-            <td key={`${key}_total`}>
-              <strong>${ doctor.grandTotal.toFixed(2) }</strong>
-            </td>
-          </tr>
-        );
+        if (doctor.grandTotal > 0) {
+          return (
+            <tr
+              key={`key`}
+            >
+              <td>
+                { this.state.doctors.find((doc) => doc.id === key).firstName }
+                &nbsp;{ this.state.doctors.find((doc) => doc.id === key).lastName }
+              </td>
+  
+              {innerJsx}
+  
+              <td key={`${key}_total`}>
+                <strong>${ doctor.grandTotal.toFixed(2) }</strong>
+              </td>
+            </tr>
+          )
+        }
       });
     }
 
@@ -740,11 +747,13 @@ export class AdminReportsScreen extends React.Component {
 
       // ends in comma, don't forget!
       let csvTotalRow = '';
-      uniqueClinics.forEach((clinic) => {
-        csvTotalRow += `${doctor[clinic] ? doctor[clinic].amount.toFixed(2) : '-'},`;
-      });
+      if (doctor.grandTotal > 0) {
+        uniqueClinics.forEach((clinic) => {
+          csvTotalRow += `${doctor[clinic] ? doctor[clinic].amount.toFixed(2) : '-'},`;
+        });
 
-      reportCollectionCsv += `${this.state.doctors.find((doc) => doc.id === key).firstName} ${this.state.doctors.find((doc) => doc.id === key).lastName},${csvTotalRow}$${ doctor.grandTotal.toFixed(2) }\n`;
+        reportCollectionCsv += `${this.state.doctors.find((doc) => doc.id === key).firstName} ${this.state.doctors.find((doc) => doc.id === key).lastName},${csvTotalRow}$${ doctor.grandTotal.toFixed(2) }\n`;
+      }
     });
 
     const location = this.props.locations.find((loc) => loc.id === clinicId);
@@ -941,7 +950,7 @@ export class AdminReportsScreen extends React.Component {
   }
 
   render() {
-    const { reports, doctors, currentDoctor, viewingReport, currentTask, doctorReports, payrollReports, isLoading } = this.state;
+    const { filteredReports, reports, filteredDoctors, doctors, currentDoctor, viewingReport, currentTask, doctorReports, payrollReports, isLoading } = this.state;
     const { locations } = this.props;
     if (viewingReport && currentTask === TASKS.ViewClinicReports) {
       const location = locations.find((loc) => viewingReport.location === loc.id);
@@ -987,7 +996,26 @@ export class AdminReportsScreen extends React.Component {
           <div style={{ width: '100%' }}>
             <h3>Clinic Reports</h3>
             { this._renderReportSelector() }
-            { this._renderClinicReportsTable(reports) }
+
+            <Input
+              icon='search' 
+              placeholder="Filter..."
+              onChange={(e, v) => {
+                const matchingClinicIds = locations.map((location) => {
+                  if (location.name.toLowerCase().includes(v.value.toLowerCase())) {
+                    return location.id;
+                  }
+                });
+
+                this.setState({
+                  filteredReports: v.value === ''
+                    ? null
+                    : reports.filter((report) => report.user.toLowerCase().includes(v.value.toLowerCase()) || matchingClinicIds.indexOf(report.location) > -1)
+                })
+              }}
+            />
+
+            { this._renderClinicReportsTable(filteredReports || reports) }
           </div>
         );
       } else if (currentTask === TASKS.ViewDoctors) {
@@ -995,7 +1023,20 @@ export class AdminReportsScreen extends React.Component {
           <div style={{ width: '100%' }}>
             <h3>Doctor Reports</h3>
             { this._renderReportSelector() }
-            { this._renderDoctorsTable(doctors) }
+            
+            <Input
+              icon='search' 
+              placeholder="Filter..."
+              onChange={(e, v) => {
+                console.log(v);
+
+                this.setState({
+                  filteredDoctors: v.value === '' ? null : doctors.filter((doc) => doc.firstName.toLowerCase().includes(v.value.toLowerCase()) || doc.lastName.toLowerCase().includes(v.value.toLowerCase()))
+                })
+              }}
+            />
+
+            { this._renderDoctorsTable(filteredDoctors || doctors) }
           </div>
         );
       } else if (currentTask === TASKS.ViewDoctorReports) {

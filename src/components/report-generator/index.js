@@ -112,9 +112,22 @@ export class ReportGenerator extends React.Component {
     let cashCardTotal = 0;
     cashCardTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
     cashCardTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
-    cashCardTotal -= doctorTotals.ime ? parseFloat(doctorTotals.ime) : 0;
 
     return cashCardTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  }
+
+  _calculatedIMEValues = (key) => {
+    const { values } = this.state;
+    const doctorTotals = values[key];
+    if (!doctorTotals) {
+      return 0;
+    }
+
+    let imeTotal = 0;
+    imeTotal += doctorTotals.imecash ? parseFloat(doctorTotals.imecash) : 0;
+    imeTotal += doctorTotals.imecard ? parseFloat(doctorTotals.imecard) : 0;
+
+    return imeTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
   _calculatedOtherValues = (key) => {
@@ -128,6 +141,8 @@ export class ReportGenerator extends React.Component {
     otherTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
     otherTotal += doctorTotals.other ? parseFloat(doctorTotals.other) : 0;
     otherTotal += doctorTotals.misc ? parseFloat(doctorTotals.misc) : 0;
+    otherTotal += doctorTotals.invoice ? parseFloat(doctorTotals.invoice) : 0;
+    
     return otherTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
@@ -145,7 +160,9 @@ export class ReportGenerator extends React.Component {
     doctorTotal -= doctorTotals.ekg ? parseFloat(doctorTotals.ekg) : 0;
     doctorTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
     doctorTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
-    doctorTotal += doctorTotals.ime ? parseFloat(doctorTotals.ime) : 0;
+    
+    doctorTotal += doctorTotals.imecash ? parseFloat(doctorTotals.imecash) : 0;
+    doctorTotal += doctorTotals.imecard ? parseFloat(doctorTotals.imecard) : 0;
 
     doctorTotal += doctorTotals.cheque ? parseFloat(doctorTotals.cheque) : 0;
     doctorTotal += doctorTotals.other ? parseFloat(doctorTotals.other) : 0;
@@ -297,6 +314,7 @@ export class ReportGenerator extends React.Component {
             <span>WCB Total:&nbsp;
             { this._calculatedWCBValues(key) }</span>
           </div>
+          
           <div>
             $ <input
                 placeholder="Cash"
@@ -351,22 +369,54 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
+          <div className="total-row">
+            <span>Cash &amp; Card Total:&nbsp;
+            { this._calculatedCashCardValues(key) }</span>
+          </div>
+
           <div>
             $ <input
-                placeholder="IME"
+                placeholder="IME Cash"
                 onKeyDown={this._filterForValidEntries}
-                value={this.state.values[key] && this.state.values[key].ime}
+                value={this.state.values[key] && this.state.values[key].imecash}
                 onChange={(e) => {
                   const { values } = this.state;
 
                   if (values[key]) {
                     values[key] = {
                       ...values[key],
-                      ime: e.target.value,
+                      imecash: e.target.value,
                     };
                   } else {
                     values[key] = {
-                      ime: e.target.value,
+                      imecash: e.target.value,
+                    }
+                  }
+
+                  this.setState({
+                    values,
+                  }, () => {
+                    this.props.onChange(values);
+                  });
+                }}
+              />
+          </div>
+          <div>
+            $ <input
+                placeholder="IME Card"
+                onKeyDown={this._filterForValidEntries}
+                value={this.state.values[key] && this.state.values[key].imecard}
+                onChange={(e) => {
+                  const { values } = this.state;
+
+                  if (values[key]) {
+                    values[key] = {
+                      ...values[key],
+                      imecard: e.target.value,
+                    };
+                  } else {
+                    values[key] = {
+                      imecard: e.target.value,
                     }
                   }
 
@@ -379,8 +429,8 @@ export class ReportGenerator extends React.Component {
               />
           </div>
           <div className="total-row">
-            <span>Cash &amp; Card Total:&nbsp;
-            { this._calculatedCashCardValues(key) }</span>
+            <span>IME Total:&nbsp;
+            { this._calculatedIMEValues(key) }</span>
           </div>
 
           <div>
@@ -410,6 +460,37 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
+
+          { this.props.isAdmin &&
+            <div>
+              $ <input
+                  placeholder="Invoice"
+                  onKeyDown={this._filterForValidEntries}
+                  value={this.state.values[key] && this.state.values[key].invoice}
+                  onChange={(e) => {
+                    const { values } = this.state;
+
+                    if (values[key]) {
+                      values[key] = {
+                        ...values[key],
+                        invoice: e.target.value,
+                      };
+                    } else {
+                      values[key] = {
+                        invoice: e.target.value,
+                      }
+                    }
+
+                    this.setState({
+                      values,
+                    }, () => {
+                      this.props.onChange(values);
+                    });
+                  }}
+                />
+            </div>
+          }
+
           <div>
             $ <input
                 placeholder="Other"
@@ -437,6 +518,7 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
+
           <div>
             $ <input
                 placeholder="Misc"

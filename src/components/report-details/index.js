@@ -79,7 +79,7 @@ export class ReportDetails extends React.Component {
 
       Object.keys(thisReport).forEach((reportKey) => {
         if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-          if (reportKey === 'ekg' || reportKey === 'ime') {
+          if (reportKey === 'ekg') {
             total -= parseFloat(thisReport[reportKey]);
           } else {
             total += parseFloat(thisReport[reportKey]);
@@ -91,16 +91,32 @@ export class ReportDetails extends React.Component {
         }
       });
 
-      let clinicAmount = total * (1 - (doctor.percentage / 100));
-      let doctorAmount = total * (doctor.percentage / 100);
+      let clinicAmount = 0;
+      let doctorAmount = 0;
 
+      let imeCash = 0;
+      let imeCard = 0;
+      
       lineItems.forEach((lineItem) => {
-        if (lineItem['ime']) {
-          const ime = lineItem['ime'];
-          clinicAmount += ime * 0.40;
-          doctorAmount += ime * 0.60;
+        if (lineItem['imecash']) {
+          imeCash = parseFloat(lineItem['imecash']);
+          total -= imeCash;
+          
+          clinicAmount += imeCash * 0.40;
+          doctorAmount += imeCash * 0.60;
+        }
+
+        if (lineItem['imecard']) {
+          imeCard = parseFloat(lineItem['imecard']);
+          total -= imeCard;
+          
+          clinicAmount += imeCard * 0.40;
+          doctorAmount += imeCard * 0.60;
         }
       });
+
+      clinicAmount += total * (1 - (doctor.percentage / 100));
+      doctorAmount += total * (doctor.percentage / 100);
 
       const newDoctorReport = {
         doctor: thisReport.doctorId,
@@ -179,7 +195,7 @@ export class ReportDetails extends React.Component {
       if (doctor) {
         Object.keys(thisReport).forEach(async (reportKey) => {
           if (thisReport[reportKey] !== '' && reportKey !== 'doctorName' && reportKey !== 'doctorId') {
-            if (reportKey === 'ekg' || reportKey === 'ime') {
+            if (reportKey === 'ekg') {
               total -= parseFloat(thisReport[reportKey]);
             } else {
               total += parseFloat(thisReport[reportKey]);
@@ -189,8 +205,12 @@ export class ReportDetails extends React.Component {
 
         let doctorAmount = total * ((doctor.percentage || 100) / 100);
 
-        if (report[doctorKey].ime) {
-          doctorAmount += report[doctorKey].ime * 0.60;
+        if (report[doctorKey].imecash) {
+          doctorAmount += report[doctorKey].imecash * 0.60;
+        }
+
+        if (report[doctorKey].imecard) {
+          doctorAmount += report[doctorKey].imecard * 0.60;
         }
 
         const newPayrollReport = {
@@ -394,6 +414,20 @@ export class ReportDetails extends React.Component {
       );
     }
 
+    const rowsHeaders = [
+      'mhscDirect', 
+      'ekg', 
+      'wcbCheque', 
+      'wcbDirect',
+      'cash', 
+      'card', 
+      'imecash', 
+      'imecard', 
+      'cheque', 
+      'other', 
+      'misc', 
+    ];
+    
     return (
       <div className="summary-wrapper">
         <h3>
@@ -404,72 +438,125 @@ export class ReportDetails extends React.Component {
         </h3>
 
         <div>
-          {
-            Object.keys(report).map((reportKey) => {
-              const doctorName = report[reportKey].doctorName;
-              const doctorId = report[reportKey].doctorId;
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'flex-start',
+              justifyContent: 'flex-start',
+              flexWrap: 'nowrap',
+              width: '100%',
+              overflowX: 'scroll',
+            }}
+          >
+            {
+              Object.keys(report).map((reportKey) => {
+                const doctorName = report[reportKey].doctorName;
+                const doctorId = report[reportKey].doctorId;
 
-              let doctorTotal = 0;
+                let doctorTotal = 0;
 
-              Object.keys(report[reportKey]).forEach((itemKey) => {
-                if (report[reportKey][itemKey] !== '' && itemKey !== 'doctorName' && itemKey !== 'doctorId') {
-                  if (!isNaN(report[reportKey][itemKey])) {
-                    if (itemKey === 'ekg') {
-                      doctorTotal -= parseFloat(report[reportKey][itemKey]);
-                    } else {
-                      doctorTotal += parseFloat(report[reportKey][itemKey]);
+                let values = {};
+                Object.keys(report[reportKey]).forEach((itemKey) => {
+                  if (report[reportKey][itemKey] !== '' && itemKey !== 'doctorName' && itemKey !== 'doctorId') {
+
+                    if (!isNaN(report[reportKey][itemKey])) {
+                      if (itemKey === 'ekg') {
+                        doctorTotal -= parseFloat(report[reportKey][itemKey]);
+                      } else {
+                        doctorTotal += parseFloat(report[reportKey][itemKey]);
+                      }
+
+                      values[itemKey] = parseFloat(report[reportKey][itemKey]);
                     }
                   }
-                }
-              });
-              grandTotal += doctorTotal;
+                });
+                grandTotal += doctorTotal;
 
-              return (
-                <Accordion
-                  key={doctorName}
-                  defaultActiveIndex={[0]}
-                  exclusive={false}
-                  className="doctor-detail-line"
-                  fluid
-                >
-                  <Accordion.Title active>
-                    <span>{ doctorName }</span>&nbsp;
-                    <span className="doctor-summary-line-amount">
-                      { doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) }
-                    </span>
-                  </Accordion.Title>
+                return (
+                  <div
+                    key={doctorName}
+                    className="doctor-detail-line"
+                    style={{padding: 16, minWidth: 200, textAlign: 'left' }}
+                  >
+                    <div>
+                      <strong style={{ fontSize: '1.5rem' }}>{ doctorName }</strong>
+                    </div>
 
-                  <Accordion.Content active>
-                    {
-                      Object.keys(report[reportKey]).map((lineItem) => {
-                        return (report[reportKey][lineItem] !== '' && lineItem !== 'doctorName' && lineItem !== 'doctorId') && (
-                          <div key={`${doctorId}_${lineItem}`} style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+                    { 
+                      rowsHeaders.map((rowHeader) => {
+                        const lineItem = values[rowHeader];
+                        const key = `${doctorId}_${lineItem}`;
+
+                        if (!lineItem) {
+                          return (
+                            <div key={key} style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between'}}>
+                              <strong style={{ width: 100 }}>
+                                {rowHeader}
+                              </strong>
+                              <span>--</span>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <div key={key} style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between'}}>
+                            <strong style={{ width: 100 }}>{rowHeader}:</strong>
                             <span>
-                              <strong>
-                                {lineItem}
-                              </strong>:&nbsp;
+                              {lineItem === 'ekg' && '('}
+                              {lineItem.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
+                              {lineItem === 'ekg' && ')'}
                             </span>
-                            <span>
-                            {lineItem === 'ekg' && '('}
-                              ${
-                              lineItem === 'mhscDirect'
-                                ? report[reportKey]['ekg']
-                                  ? (parseFloat(report[reportKey][lineItem] - report[reportKey]['ekg']).toFixed(2))
-                                  : parseFloat(report[reportKey][lineItem]).toFixed(2)
-                                : parseFloat(report[reportKey][lineItem]).toFixed(2)
-                              }
-                            {lineItem === 'ekg' && ')'}
-                            </span>
-
                           </div>
-                        )
+                          );
                       })
                     }
-                  </Accordion.Content>
-                </Accordion>
-              )
-            })
-          }
+
+                    <div>
+                      {
+                        // Object.keys(report[reportKey]).map((lineItem) => {
+                        //   return (report[reportKey][lineItem] !== '' && lineItem !== 'doctorName' && lineItem !== 'doctorId') && (
+                        //     <div key={`${doctorId}_${lineItem}`} style={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+                              
+                        //       { !rowsHeaders.includes(lineItem) 
+                        //       ?
+                        //         <span>--</span>
+                        //       :
+                        //         <span>
+                        //           <span>
+                        //             <strong>
+                        //               {lineItem}
+                        //             </strong>:&nbsp;
+                        //           </span>
+
+                        //           <span>
+                        //           {lineItem === 'ekg' && '('}
+                        //             ${
+                        //             lineItem === 'mhscDirect'
+                        //               ? report[reportKey]['ekg']
+                        //                 ? (parseFloat(report[reportKey][lineItem] - report[reportKey]['ekg']).toFixed(2))
+                        //                 : parseFloat(report[reportKey][lineItem]).toFixed(2)
+                        //               : parseFloat(report[reportKey][lineItem]).toFixed(2)
+                        //             }
+                        //           {lineItem === 'ekg' && ')'}
+                        //           </span>
+                        //         </span>
+                        //       }
+                        //     </div>
+                        //   )
+                        // })
+                      }
+                    </div>
+                    <div>
+                      <span className="doctor-summary-line-amount" style={{ paddingTop: 8 }}>
+                        <strong>TOTAL: { doctorTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) }</strong>
+                      </span>
+                    </div>
+                  </div>
+                )
+              })
+            }
+          </div>
           <div className="doctor-summary-line total">
             <span><strong>TOTAL:</strong></span>
             <span className="doctor-summary-line-amount">
@@ -478,6 +565,7 @@ export class ReportDetails extends React.Component {
               }
             </span>
           </div>
+
           <div className="non-printable" style={{ marginTop: 32 }}>
             <p>
               <Button
