@@ -142,7 +142,7 @@ export class ReportGenerator extends React.Component {
     otherTotal += doctorTotals.other ? parseFloat(doctorTotals.other) : 0;
     otherTotal += doctorTotals.misc ? parseFloat(doctorTotals.misc) : 0;
     otherTotal += doctorTotals.invoice ? parseFloat(doctorTotals.invoice) : 0;
-    
+
     return otherTotal.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   }
 
@@ -160,7 +160,7 @@ export class ReportGenerator extends React.Component {
     doctorTotal -= doctorTotals.ekg ? parseFloat(doctorTotals.ekg) : 0;
     doctorTotal += doctorTotals.cash ? parseFloat(doctorTotals.cash) : 0;
     doctorTotal += doctorTotals.card ? parseFloat(doctorTotals.card) : 0;
-    
+
     doctorTotal += doctorTotals.imecash ? parseFloat(doctorTotals.imecash) : 0;
     doctorTotal += doctorTotals.imecard ? parseFloat(doctorTotals.imecard) : 0;
 
@@ -196,6 +196,8 @@ export class ReportGenerator extends React.Component {
         <div key={key} className="doctor-card">
           <div><h4 alt={`${doctor.id}`}>{ doctor.firstName } { doctor.lastName }</h4></div>
           <div />
+
+          { this.props.includeMHSC &&
           <div>
             $ <input
                 placeholder="MHSC"
@@ -223,6 +225,8 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
+          }
+
           <div>
             $ <input
                 placeholder="EKG"
@@ -250,6 +254,7 @@ export class ReportGenerator extends React.Component {
                 }}
               />
           </div>
+
           <div className="total-row">
             <span>MHSC Total:&nbsp;
             { this._calculatedMHSCValues(key) }</span>
@@ -314,7 +319,7 @@ export class ReportGenerator extends React.Component {
             <span>WCB Total:&nbsp;
             { this._calculatedWCBValues(key) }</span>
           </div>
-          
+
           <div>
             $ <input
                 placeholder="Cash"

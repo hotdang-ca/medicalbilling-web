@@ -1,10 +1,7 @@
 import React from 'react';
 import { Button, Dropdown } from 'semantic-ui-react';
-import DayPickerInput from 'react-day-picker/DayPickerInput';
-import 'react-day-picker/lib/style.css';
 import moment from 'moment';
 import { withRouter } from 'react-router-dom';
-import { formatDate, parseDate } from 'react-day-picker/moment';
 
 import { ReportGenerator, ReportSummary } from '../../components';
 import './styles.css';
@@ -22,6 +19,7 @@ class NewReportScreenComponent extends React.Component {
       isReportSubmitted: false,
       isPostingReport: false,
       existingReports: [],
+      isMHSC: true,
     };
   }
 
@@ -33,6 +31,7 @@ class NewReportScreenComponent extends React.Component {
     }
 
     this._fetchExistingReports();
+    this._fetchDateRanges();
   }
 
   _isDuplicateReport = (from, to, clinicId) => {
@@ -42,13 +41,9 @@ class NewReportScreenComponent extends React.Component {
       return false;
     }
 
-    const fromTimestamp = moment(from).unix();
-    const toTimestamp = moment(to).unix();
-
     const existingReport = existingReports.find((report) => {
-      return report.from === fromTimestamp && report.to === toTimestamp && report.location === clinicId;
+      return report.from === from && report.to === to && report.location === clinicId;
     });
-
 
     if (existingReport) {
       return true;
@@ -62,30 +57,31 @@ class NewReportScreenComponent extends React.Component {
     this.setState({
       existingReports: reportsResult && reportsResult.reports && reportsResult.reports.sort((a, b) => a.from < b.from),
     });
+  }
 
+  _fetchDateRanges = async () => {
+    const dateRanges = await ApiController.getDateRanges(Utils.restoreJwtToken());
+    // allow last week
+    // disallow older
+    // disallow newer + 1 week
+    const dateRangeSelect = dateRanges.map((dateRange) => ({
+      key: dateRange.number,
+      text: dateRange.desc,
+      value: dateRange.number,
+    }));
+
+    this.setState({
+      dateRanges,
+      dateRangeSelect,
+    });
   }
 
   _handleDayClick = (e) => {
     console.log('e', e);
   }
 
-  _showFromMonth = () => {
-    const { from, to } = this.state;
-    if (!from) {
-      return;
-    }
-    if (moment(to).diff(moment(from), 'months') < 2) {
-      this.to.getDayPicker().showMonth(from);
-    }
-  }
-
-  _handleFromChange = (from) => {
-    // Change the from date and focus the "to" input field
-    this.setState({ from });
-  }
-
-  _handleToChange = (to) => {
-    this.setState({ to }, this._showFromMonth);
+  _handleDateRangeChanged = (from, to) => {
+    this.setState({ from, to });
   }
 
   _renderAllTotals = (report) => {
@@ -98,7 +94,7 @@ class NewReportScreenComponent extends React.Component {
       doctorTotal += doctorTotals.wcbDirect ? parseFloat(doctorTotals.wcbDirect) : 0;
       doctorTotal += doctorTotals.mhscDirect ? parseFloat(doctorTotals.mhscDirect) : 0;
       doctorTotal -= doctorTotals.ekg ? parseFloat(doctorTotals.ekg) : 0;
-      
+
       doctorTotal += doctorTotals.imecash ? parseFloat(doctorTotals.imecash) : 0;
       doctorTotal += doctorTotals.imecard ? parseFloat(doctorTotals.imecard) : 0;
 
@@ -117,12 +113,10 @@ class NewReportScreenComponent extends React.Component {
   _renderSubmittedReport = () => {
     const { to, from, report } = this.state;
 
-    const fromTimestamp = moment(from).unix();
-    const toTimestamp = moment(to).unix();
     return (
       <ReportSummary
-        from={fromTimestamp}
-        to={toTimestamp}
+        from={from}
+        to={to}
         report={report}
         onCloseClicked={() => this.props.history.push('/dashboard')}
       />
@@ -177,48 +171,21 @@ class NewReportScreenComponent extends React.Component {
           <div>
             <h3>New report</h3>
             <div>
-              <DayPickerInput
-                value={from}
-                placeholder="From"
-                format="LL"
-                formatDate={formatDate}
-                parseDate={parseDate}
-                inputProps={{
-                  readOnly: true,
+              <Dropdown
+                placeholder="Select Date Range"
+                fluid
+                selection
+                options={this.state.dateRangeSelect}
+                onChange={(e, { value }) => {
+                  const { dateRanges } = this.state;
+                  const { start, end, desc, number, isMHSC } = dateRanges.find((dateRange) => dateRange.number === value);
+                  this._handleDateRangeChanged(start, end);
+
+                  this.setState({
+                    isMHSC,
+                  });
                 }}
-                dayPickerProps={{
-                  selectedDays: [from, { from, to }],
-                  disabledDays: { after: to },
-                  toMonth: to,
-                  modifiers,
-                  numberOfMonths: 2,
-                  onDayClick: () => this.to.getInput().focus(),
-                }}
-                onDayChange={this._handleFromChange}
-              />{' '}
-              —{' '}
-              <span>
-                <DayPickerInput
-                  ref={el => (this.to = el)}
-                  value={to}
-                  placeholder="To"
-                  format="LL"
-                  inputProps={{
-                    readOnly: true,
-                  }}
-                  formatDate={formatDate}
-                  parseDate={parseDate}
-                    dayPickerProps={{
-                    selectedDays: [from, { from, to }],
-                    disabledDays: { before: from },
-                    modifiers,
-                    month: from,
-                    fromMonth: to,
-                    numberOfMonths: 2,
-                  }}
-                  onDayChange={this._handleToChange}
-                />
-              </span>
+              />
             </div>
           </div>
 
@@ -245,13 +212,14 @@ class NewReportScreenComponent extends React.Component {
 
                 const { from, to, report } = this.state;
                 const reportPayload = {
-                  from: moment(from).unix(),
-                  to: moment(to).unix(),
+                  from,
+                  to,
                   location: this.state.location,
                   user: this.props.user.username,
                   report,
                 };
 
+                debugger;
                 try {
                   await ApiController.postReport(Utils.restoreJwtToken(), reportPayload);
 
@@ -276,6 +244,7 @@ class NewReportScreenComponent extends React.Component {
             isDuplicate
             ? <div><h3>A report from this date range and clinic already exists...</h3></div>
             : <ReportGenerator
+                includeMHSC={this.state.isMHSC}
                 location={this.state.location}
                 onChange={(report) => {
                   this.setState({
