@@ -64,11 +64,21 @@ class NewReportScreenComponent extends React.Component {
     // allow last week
     // disallow older
     // disallow newer + 1 week
-    const dateRangeSelect = dateRanges.map((dateRange) => ({
-      key: dateRange.number,
-      text: dateRange.desc,
-      value: dateRange.number,
-    }));
+
+    const dateRangeSelect = dateRanges
+      .filter((dateRange) => {
+        const twoWeeksAgo = moment().subtract(3, 'weeks').unix();
+        const fourWeeksFromNow = moment().add(4, 'weeks').unix();
+        const isInRange = twoWeeksAgo < dateRange.start && fourWeeksFromNow > dateRange.end;
+
+        // TODO: also filter based on if we already have a report for that range.
+        return isInRange;
+      })
+      .map((dateRange) => ({
+        key: dateRange.number,
+        text: dateRange.desc,
+        value: dateRange.number,
+      }));
 
     this.setState({
       dateRanges,
