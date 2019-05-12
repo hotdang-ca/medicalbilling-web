@@ -8,6 +8,7 @@ const ENDPOINT_USERS = 'users';
 const ENDPOINT_CLINICS = 'clinics';
 const ENDPOINT_DOCTORS = 'doctors';
 const ENDPOINT_REPORTS = 'reports';
+const ENDPOINT_WEEKS = 'weeks';
 
 const handleApiError = (apiError) => {
   try {
@@ -62,6 +63,26 @@ export const ApiController = {
       return { error: err };
     });
   },
+  getDateRanges: (token) => {
+    const URL = `${BASE_URL}/${ENDPOINT_WEEKS}`;
+    const options = {
+      method: 'get',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'user-agent': 'medicalbilling-web',
+      },
+    };
+
+    return fetch(URL, options)
+      .then((apiResponse) => {
+        return parsedResponseForErrors(apiResponse);
+      })
+      .then((parsedApiResult) => {
+        return parsedApiResult;
+      })
+      .catch(handleApiError);
+  },
+
   getUser: (user, token) => {
     const URL = `${BASE_URL}/${ENDPOINT_USERS}/${user}`;
     const options = {
